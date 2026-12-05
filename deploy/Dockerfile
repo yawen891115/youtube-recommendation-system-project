@@ -6,6 +6,7 @@ COPY requirements-lock.txt .
 RUN pip install --no-cache-dir -r requirements-lock.txt
 RUN useradd --create-home --uid 10001 appuser
 COPY --chown=appuser:appuser . .
+RUN mkdir -p /app/experiments && chown appuser:appuser /app/experiments  # MLflow writes here
 USER appuser
 EXPOSE 8000 8501 5000
 CMD ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]

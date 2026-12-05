@@ -15,4 +15,6 @@ experiments/*.db-wal
 *.log
 htmlcov/
 .coverage
-data/processed_interactions.csv
+data/raw/
+
+experiments/

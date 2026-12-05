@@ -1,0 +1,1604 @@
+{
+  "protocol": {
+    "split": "chronological 64K / 16K / 20K plays (train / validation / test)",
+    "query": "one first-time play (user had never played the video before)",
+    "candidates_per_query": 100,
+    "negatives": "uniform from videos already uploaded at query time, excluding every video the user ever played",
+    "train_negatives_per_query": 10,
+    "validation_queries_for_selection": 6000,
+    "features": "pre-watch only, point-in-time over the full play log (each request sees only earlier plays; learned inputs fit on training plays); observed watch features removed",
+    "relevance": "played = 1, sampled = 0",
+    "metric": "NDCG@10 (primary), HR@10, MRR, AUC; mean over queries",
+    "confidence_intervals": "95% percentile bootstrap over test queries",
+    "significance": "paired bootstrap over test queries, 10,000 resamples, two-sided",
+    "model_selection": "validation NDCG@10 only; test scored once",
+    "seed": 42
+  },
+  "queries": {
+    "train": 63678,
+    "validation": 6000,
+    "test": 19942
+  },
+  "first_play_queries_available": {
+    "train": 63678,
+    "validation": 15935,
+    "test": 19942
+  },
+  "candidate_rows": {
+    "train": 700458,
+    "validation": 600000,
+    "test": 1994200
+  },
+  "ranking_features": 235,
+  "models": {
+    "random": {
+      "family": "Reference",
+      "description": "Random order (chance level)",
+      "validation": {
+        "ndcg@10": 0.045858031702352815,
+        "hr@10": 0.10216666666666667,
+        "mrr": 0.05171988019385916,
+        "auc": 0.49994612794612797
+      },
+      "test": {
+        "ndcg@10": 0.0454330244750821,
+        "hr@10": 0.0999899709156554,
+        "mrr": 0.051840904378109634,
+        "auc": 0.4990568608560786
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.0454330244750821,
+          "low": 0.04338791098817853,
+          "high": 0.04748728418365026
+        },
+        "hr@10": {
+          "mean": 0.0999899709156554,
+          "low": 0.09607737438571859,
+          "high": 0.10420469361147328
+        },
+        "mrr": {
+          "mean": 0.051840904378109634,
+          "low": 0.050206161183832226,
+          "high": 0.0534870973367993
+        },
+        "auc": {
+          "mean": 0.4990568608560786,
+          "low": 0.4950064910462563,
+          "high": 0.5028498808159826
+        }
+      },
+      "params": {},
+      "training_seconds": null
+    },
+    "popularity": {
+      "family": "Heuristic",
+      "description": "Most-played videos in the training window",
+      "validation": {
+        "ndcg@10": 0.3547620283344673,
+        "hr@10": 0.5968333333333333,
+        "mrr": 0.29960788141282374,
+        "auc": 0.8685833333333334
+      },
+      "test": {
+        "ndcg@10": 0.3397228719104329,
+        "hr@10": 0.5829405275298365,
+        "mrr": 0.2851340629742652,
+        "auc": 0.8651265437445358
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.3397228719104329,
+          "low": 0.33471047565063455,
+          "high": 0.3446692123318657
+        },
+        "hr@10": {
+          "mean": 0.5829405275298365,
+          "low": 0.576069351118243,
+          "high": 0.5900122856283221
+        },
+        "mrr": {
+          "mean": 0.2851340629742652,
+          "low": 0.2803987875774117,
+          "high": 0.2897695920293127
+        },
+        "auc": {
+          "mean": 0.8651265437445358,
+          "low": 0.8627556150209346,
+          "high": 0.8675734187223757
+        }
+      },
+      "params": {},
+      "training_seconds": null
+    },
+    "trending_24h": {
+      "family": "Heuristic",
+      "description": "Most-played videos in the last 24 hours of training",
+      "validation": {
+        "ndcg@10": 0.37217310104960744,
+        "hr@10": 0.5925,
+        "mrr": 0.3190001641475015,
+        "auc": 0.8036759259259257
+      },
+      "test": {
+        "ndcg@10": 0.3246996648467331,
+        "hr@10": 0.5233677665229165,
+        "mrr": 0.27718224647895395,
+        "auc": 0.7378632883848008
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.3246996648467331,
+          "low": 0.31928141238612306,
+          "high": 0.32972790573145316
+        },
+        "hr@10": {
+          "mean": 0.5233677665229165,
+          "low": 0.5164953364757797,
+          "high": 0.530339233777956
+        },
+        "mrr": {
+          "mean": 0.27718224647895395,
+          "low": 0.27199964548279676,
+          "high": 0.2819317274638221
+        },
+        "auc": {
+          "mean": 0.7378632883848008,
+          "low": 0.7342842602132041,
+          "high": 0.7414900243534532
+        }
+      },
+      "params": {},
+      "training_seconds": null
+    },
+    "category_history": {
+      "family": "Content-based",
+      "description": "Recency-weighted share of the user's plays in the video's category",
+      "validation": {
+        "ndcg@10": 0.09066328756546056,
+        "hr@10": 0.19,
+        "mrr": 0.08705022719278016,
+        "auc": 0.6301557239057239
+      },
+      "test": {
+        "ndcg@10": 0.08588403847494518,
+        "hr@10": 0.18288035302376893,
+        "mrr": 0.08237493932483471,
+        "auc": 0.621306333822631
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.08588403847494518,
+          "low": 0.082901015385039,
+          "high": 0.08870078003921375
+        },
+        "hr@10": {
+          "mean": 0.18288035302376893,
+          "low": 0.1773643566342393,
+          "high": 0.18829605856985257
+        },
+        "mrr": {
+          "mean": 0.08237493932483471,
+          "low": 0.08003799350632379,
+          "high": 0.08464757925477945
+        },
+        "auc": {
+          "mean": 0.621306333822631,
+          "low": 0.6175679483127332,
+          "high": 0.6250088324322354
+        }
+      },
+      "params": {},
+      "training_seconds": null
+    },
+    "item_knn": {
+      "family": "Collaborative filtering",
+      "description": "Item-item cosine similarity to the user's plays",
+      "validation": {
+        "ndcg@10": 0.4618062108344969,
+        "hr@10": 0.7198333333333333,
+        "mrr": 0.3941182119527937,
+        "auc": 0.890300505050505
+      },
+      "test": {
+        "ndcg@10": 0.4185738707897795,
+        "hr@10": 0.6753585397653195,
+        "mrr": 0.35319832416476804,
+        "auc": 0.8722768250147649
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.4185738707897795,
+          "low": 0.41352945609509373,
+          "high": 0.4238719077566552
+        },
+        "hr@10": {
+          "mean": 0.6753585397653195,
+          "low": 0.6685889078327149,
+          "high": 0.6814800421221543
+        },
+        "mrr": {
+          "mean": 0.35319832416476804,
+          "low": 0.34827601348012344,
+          "high": 0.3586771553744264
+        },
+        "auc": {
+          "mean": 0.8722768250147649,
+          "low": 0.8696443423301309,
+          "high": 0.875045479111646
+        }
+      },
+      "params": {},
+      "training_seconds": null
+    },
+    "svd_mf": {
+      "family": "Collaborative filtering",
+      "description": "Rank-50 truncated SVD of the user x video matrix",
+      "validation": {
+        "ndcg@10": 0.3699805147655502,
+        "hr@10": 0.592,
+        "mrr": 0.31456177544902775,
+        "auc": 0.7652845117845117
+      },
+      "test": {
+        "ndcg@10": 0.30769027747171296,
+        "hr@10": 0.5106308294052753,
+        "mrr": 0.26061009831688287,
+        "auc": 0.7228183955693734
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.30769027747171296,
+          "low": 0.3030993528266366,
+          "high": 0.3125774429128054
+        },
+        "hr@10": {
+          "mean": 0.5106308294052753,
+          "low": 0.5042109617891887,
+          "high": 0.517653695717581
+        },
+        "mrr": {
+          "mean": 0.26061009831688287,
+          "low": 0.25617849543780896,
+          "high": 0.26512607591145004
+        },
+        "auc": {
+          "mean": 0.7228183955693734,
+          "low": 0.7184195910564881,
+          "high": 0.7276870601512062
+        }
+      },
+      "params": {
+        "dimensions": 50
+      },
+      "training_seconds": 0.15482213199993566
+    },
+    "logistic_regression": {
+      "family": "Linear",
+      "description": "Pointwise logistic regression on the ranker's pre-watch features",
+      "validation": {
+        "ndcg@10": 0.4981769410903201,
+        "hr@10": 0.7413333333333333,
+        "mrr": 0.43282272291842827,
+        "auc": 0.8889478114478114
+      },
+      "test": {
+        "ndcg@10": 0.42049220265604514,
+        "hr@10": 0.6251629726205997,
+        "mrr": 0.367415628379259,
+        "auc": 0.823571184718512
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.42049220265604514,
+          "low": 0.4151742953947903,
+          "high": 0.4264852671587899
+        },
+        "hr@10": {
+          "mean": 0.6251629726205997,
+          "low": 0.6184923778958982,
+          "high": 0.6317370374084846
+        },
+        "mrr": {
+          "mean": 0.367415628379259,
+          "low": 0.3620860694028316,
+          "high": 0.3733528867392007
+        },
+        "auc": {
+          "mean": 0.823571184718512,
+          "low": 0.8203053754879048,
+          "high": 0.8266868489326116
+        }
+      },
+      "params": {
+        "C": 1.0
+      },
+      "training_seconds": 12.473442625000189
+    },
+    "lightgbm_lambdarank": {
+      "family": "Tree ensemble (learning to rank)",
+      "description": "LightGBM LambdaRank on watch-history features and 50-D SVD embeddings",
+      "validation": {
+        "ndcg@10": 0.5273899304704128,
+        "hr@10": 0.7823333333333333,
+        "mrr": 0.458221801365086,
+        "auc": 0.924520202020202
+      },
+      "test": {
+        "ndcg@10": 0.48317586223558556,
+        "hr@10": 0.7458630027078528,
+        "mrr": 0.41366806909775167,
+        "auc": 0.9126633904991143
+      },
+      "test_ci": {
+        "ndcg@10": {
+          "mean": 0.48317586223558556,
+          "low": 0.4780556345767357,
+          "high": 0.4884130547065918
+        },
+        "hr@10": {
+          "mean": 0.7458630027078528,
+          "low": 0.7393942433055862,
+          "high": 0.7516309798415405
+        },
+        "mrr": {
+          "mean": 0.41366806909775167,
+          "low": 0.40869357623754016,
+          "high": 0.41909279864637594
+        },
+        "auc": {
+          "mean": 0.9126633904991143,
+          "low": 0.9105751945794318,
+          "high": 0.9147462679649774
+        }
+      },
+      "params": {
+        "learning_rate": 0.02073121689351703,
+        "num_leaves": 85,
+        "min_child_samples": 147,
+        "colsample_bytree": 0.993946877542514,
+        "subsample": 0.8538053758949893,
+        "reg_lambda": 0.7882260372776366,
+        "subsample_freq": 1,
+        "best_iteration": 668
+      },
+      "training_seconds": 2343.732190344
+    }
+  },
+  "final_model": "lightgbm_lambdarank",
+  "best_baseline": "logistic_regression",
+  "significance_vs_best_baseline": {
+    "mean_difference": 0.0626836595795404,
+    "low": 0.05925143783037682,
+    "high": 0.0661466314497683,
+    "p_value": 0.0001,
+    "resamples": 10000,
+    "queries": 19942
+  },
+  "ablations": {
+    "pointwise_binary_objective": {
+      "removed_features": 0,
+      "validation_ndcg@10": 0.527472805356743,
+      "test_ndcg@10": 0.4840854444212036,
+      "test_ndcg@10_ci": {
+        "mean": 0.4840854444212036,
+        "low": 0.47911984461778484,
+        "high": 0.48929088480815547
+      },
+      "difference_vs_final": {
+        "mean_difference": -0.0009095821856180544,
+        "low": -0.002832171498234513,
+        "high": 0.001018631929610295,
+        "p_value": 0.361,
+        "resamples": 10000,
+        "queries": 19942
+      }
+    },
+    "without_user_watch_history": {
+      "removed_features": 28,
+      "validation_ndcg@10": 0.4061416108958019,
+      "test_ndcg@10": 0.37825418140460576,
+      "test_ndcg@10_ci": {
+        "mean": 0.37825418140460576,
+        "low": 0.37327791154376877,
+        "high": 0.38311419848497863
+      },
+      "difference_vs_final": {
+        "mean_difference": 0.10492168083097982,
+        "low": 0.10051495138896178,
+        "high": 0.1094274288327187,
+        "p_value": 0.0001,
+        "resamples": 10000,
+        "queries": 19942
+      }
+    },
+    "without_svd_embeddings": {
+      "removed_features": 101,
+      "validation_ndcg@10": 0.5253276594678261,
+      "test_ndcg@10": 0.47715931950058654,
+      "test_ndcg@10_ci": {
+        "mean": 0.47715931950058654,
+        "low": 0.4719451719758328,
+        "high": 0.4823029188075033
+      },
+      "difference_vs_final": {
+        "mean_difference": 0.00601654273499901,
+        "low": 0.004379648008954931,
+        "high": 0.007656030453502903,
+        "p_value": 0.0001,
+        "resamples": 10000,
+        "queries": 19942
+      }
+    }
+  },
+  "frozen_history_sensitivity": {
+    "description": "same trained models; test features read training plays only (histories frozen at the training cutoff)",
+    "test_ndcg@10": {
+      "random": 0.0454330244750821,
+      "popularity": 0.3047971824224344,
+      "trending_24h": 0.2968321482559851,
+      "category_history": 0.07862480728571947,
+      "item_knn": 0.3645551958235259,
+      "svd_mf": 0.30769027747171296,
+      "logistic_regression": 0.013951389746924633,
+      "lightgbm_lambdarank": 0.42163566036841277
+    },
+    "strongest_baseline_on_frozen_test": "item_knn",
+    "final_vs_strongest_frozen_baseline": {
+      "mean_difference": 0.05708046454488685,
+      "low": 0.053672633810371365,
+      "high": 0.06056784216819534,
+      "p_value": 0.0001,
+      "resamples": 10000,
+      "queries": 19942
+    }
+  },
+  "optuna": {
+    "trials": 12,
+    "best_params": {
+      "learning_rate": 0.02073121689351703,
+      "num_leaves": 85,
+      "min_child_samples": 147,
+      "colsample_bytree": 0.993946877542514,
+      "subsample": 0.8538053758949893,
+      "reg_lambda": 0.7882260372776366,
+      "subsample_freq": 1
+    },
+    "best_validation_ndcg@10": 0.5273899304704128,
+    "trial_log": [
+      {
+        "trial": 0,
+        "validation_ndcg@10": 0.5259233656861442,
+        "best_iteration": 287,
+        "seconds": 95.07100250700023,
+        "learning_rate": 0.047377279007281566,
+        "num_leaves": 122,
+        "min_child_samples": 298,
+        "colsample_bytree": 0.7190609389379257,
+        "subsample": 0.5780093202212182,
+        "subsample_freq": 1,
+        "reg_lambda": 0.004207053950287938
+      },
+      {
+        "trial": 1,
+        "validation_ndcg@10": 0.5248894145070457,
+        "best_iteration": 547,
+        "seconds": 779.2908433490002,
+        "learning_rate": 0.022861967752626437,
+        "num_leaves": 112,
+        "min_child_samples": 249,
+        "colsample_bytree": 0.7956508044572318,
+        "subsample": 0.5102922471479012,
+        "subsample_freq": 1,
+        "reg_lambda": 7.579479953348009
+      },
+      {
+        "trial": 2,
+        "validation_ndcg@10": 0.5216710044299421,
+        "best_iteration": 104,
+        "seconds": 742.1273959139999,
+        "learning_rate": 0.1359792484318226,
+        "num_leaves": 38,
+        "min_child_samples": 89,
+        "colsample_bytree": 0.4283831568974037,
+        "subsample": 0.6521211214797689,
+        "subsample_freq": 1,
+        "reg_lambda": 0.12561043700013558
+      },
+      {
+        "trial": 3,
+        "validation_ndcg@10": 0.5240441439376853,
+        "best_iteration": 221,
+        "seconds": 55.769255071999396,
+        "learning_rate": 0.05407232133324004,
+        "num_leaves": 47,
+        "min_child_samples": 253,
+        "colsample_bytree": 0.3976457024564293,
+        "subsample": 0.6460723242676091,
+        "subsample_freq": 1,
+        "reg_lambda": 0.029204338471814112
+      },
+      {
+        "trial": 4,
+        "validation_ndcg@10": 0.5233150345743071,
+        "best_iteration": 212,
+        "seconds": 54.202964698999494,
+        "learning_rate": 0.057161021316138726,
+        "num_leaves": 103,
+        "min_child_samples": 96,
+        "colsample_bytree": 0.6599641068895281,
+        "subsample": 0.7962072844310213,
+        "subsample_freq": 1,
+        "reg_lambda": 0.0015339162591163618
+      },
+      {
+        "trial": 5,
+        "validation_ndcg@10": 0.526575869125457,
+        "best_iteration": 330,
+        "seconds": 52.444470137999815,
+        "learning_rate": 0.0810167556265935,
+        "num_leaves": 34,
+        "min_child_samples": 44,
+        "colsample_bytree": 0.9642198760773333,
+        "subsample": 0.9828160165372797,
+        "subsample_freq": 1,
+        "reg_lambda": 1.7123375973163988
+      },
+      {
+        "trial": 6,
+        "validation_ndcg@10": 0.5226252246550213,
+        "best_iteration": 305,
+        "seconds": 61.944675934999395,
+        "learning_rate": 0.040331443383617174,
+        "num_leaves": 26,
+        "min_child_samples": 280,
+        "colsample_bytree": 0.6081067456177209,
+        "subsample": 0.5610191174223894,
+        "subsample_freq": 1,
+        "reg_lambda": 0.09565499215943825
+      },
+      {
+        "trial": 7,
+        "validation_ndcg@10": 0.5259754921986973,
+        "best_iteration": 389,
+        "seconds": 115.71077119599977,
+        "learning_rate": 0.021648036763001914,
+        "num_leaves": 117,
+        "min_child_samples": 118,
+        "colsample_bytree": 0.7637655990477874,
+        "subsample": 0.6558555380447055,
+        "subsample_freq": 1,
+        "reg_lambda": 0.12030178871154672
+      },
+      {
+        "trial": 8,
+        "validation_ndcg@10": 0.5255826116459785,
+        "best_iteration": 213,
+        "seconds": 41.126832812999965,
+        "learning_rate": 0.07042717610935736,
+        "num_leaves": 35,
+        "min_child_samples": 389,
+        "colsample_bytree": 0.8425929763527802,
+        "subsample": 0.9697494707820946,
+        "subsample_freq": 1,
+        "reg_lambda": 3.7958531426706403
+      },
+      {
+        "trial": 9,
+        "validation_ndcg@10": 0.5195161789365826,
+        "best_iteration": 100,
+        "seconds": 35.309107310999934,
+        "learning_rate": 0.07923735580813167,
+        "num_leaves": 119,
+        "min_child_samples": 53,
+        "colsample_bytree": 0.4371880036934016,
+        "subsample": 0.522613644455269,
+        "subsample_freq": 1,
+        "reg_lambda": 0.02001342062287998
+      },
+      {
+        "trial": 10,
+        "validation_ndcg@10": 0.5220210264157712,
+        "best_iteration": 96,
+        "seconds": 25.876776521000465,
+        "learning_rate": 0.18373713550661136,
+        "num_leaves": 68,
+        "min_child_samples": 183,
+        "colsample_bytree": 0.9544908581124312,
+        "subsample": 0.9883832207856136,
+        "subsample_freq": 1,
+        "reg_lambda": 0.8778990725650512
+      },
+      {
+        "trial": 11,
+        "validation_ndcg@10": 0.5273899304704128,
+        "best_iteration": 668,
+        "seconds": 157.3657722449998,
+        "learning_rate": 0.02073121689351703,
+        "num_leaves": 85,
+        "min_child_samples": 147,
+        "colsample_bytree": 0.993946877542514,
+        "subsample": 0.8538053758949893,
+        "subsample_freq": 1,
+        "reg_lambda": 0.7882260372776366
+      }
+    ]
+  },
+  "feature_importance": [
+    {
+      "feature": "cowatch_mean",
+      "gain": 3355704.033075571
+    },
+    {
+      "feature": "video_plays_24h",
+      "gain": 780971.5953252316
+    },
+    {
+      "feature": "video_recency_days",
+      "gain": 132043.7501218319
+    },
+    {
+      "feature": "user_watch_count",
+      "gain": 87684.38334655762
+    },
+    {
+      "feature": "video_age_days",
+      "gain": 87291.7268230915
+    },
+    {
+      "feature": "user_cat_decayed_share",
+      "gain": 83040.85545158386
+    },
+    {
+      "feature": "interactions_per_day",
+      "gain": 72389.16551065445
+    },
+    {
+      "feature": "video_tenure_days",
+      "gain": 50173.413192272186
+    },
+    {
+      "feature": "user_watch_std",
+      "gain": 33886.18727850914
+    },
+    {
+      "feature": "cowatch_score",
+      "gain": 30173.344927549362
+    },
+    {
+      "feature": "user_tenure_days",
+      "gain": 24604.19808936119
+    },
+    {
+      "feature": "user_cat_watch_count",
+      "gain": 22888.456397533417
+    },
+    {
+      "feature": "video_watch_count",
+      "gain": 22349.71215057373
+    },
+    {
+      "feature": "duration_sec",
+      "gain": 21907.679750680923
+    },
+    {
+      "feature": "category_tag_3",
+      "gain": 20844.21678161621
+    },
+    {
+      "feature": "category_tag_39",
+      "gain": 17221.44744682312
+    },
+    {
+      "feature": "user_watch_mean",
+      "gain": 15528.609616279602
+    },
+    {
+      "feature": "user_creator_decayed_share",
+      "gain": 14762.040491342545
+    },
+    {
+      "feature": "video_completion_mean",
+      "gain": 13101.88388967514
+    },
+    {
+      "feature": "user_creator_watch_count",
+      "gain": 12889.51042509079
+    },
+    {
+      "feature": "video_watch_std",
+      "gain": 12782.314566373825
+    },
+    {
+      "feature": "video_watch_mean",
+      "gain": 12678.777814149857
+    },
+    {
+      "feature": "user_cold_start",
+      "gain": 10095.559844970703
+    },
+    {
+      "feature": "user_completion_mean",
+      "gain": 9834.502519130707
+    },
+    {
+      "feature": "video_long_view_rate",
+      "gain": 8723.695901870728
+    },
+    {
+      "feature": "user_emb_0",
+      "gain": 8616.21948480606
+    },
+    {
+      "feature": "user_recency_days",
+      "gain": 8461.298402309418
+    },
+    {
+      "feature": "video_emb_6",
+      "gain": 8381.84248828888
+    },
+    {
+      "feature": "register_days",
+      "gain": 8313.519575119019
+    },
+    {
+      "feature": "video_emb_0",
+      "gain": 8013.840019226074
+    },
+    {
+      "feature": "category_tag_20",
+      "gain": 7422.289464473724
+    },
+    {
+      "feature": "follow_user_num",
+      "gain": 7293.1651265621185
+    },
+    {
+      "feature": "user_long_view_rate",
+      "gain": 7289.016092300415
+    },
+    {
+      "feature": "video_emb_1",
+      "gain": 7095.999360084534
+    },
+    {
+      "feature": "fans_user_num",
+      "gain": 7064.39510178566
+    },
+    {
+      "feature": "user_category_diversity",
+      "gain": 6900.750781297684
+    },
+    {
+      "feature": "user_cat_like_rate",
+      "gain": 6261.350834846497
+    },
+    {
+      "feature": "friend_user_num",
+      "gain": 6057.234818935394
+    },
+    {
+      "feature": "day_of_week",
+      "gain": 5797.037144899368
+    },
+    {
+      "feature": "user_cat_completion",
+      "gain": 4874.67910027504
+    },
+    {
+      "feature": "video_liked_mean",
+      "gain": 4638.188034534454
+    },
+    {
+      "feature": "user_cat_decayed_completion",
+      "gain": 4527.9784569740295
+    },
+    {
+      "feature": "hour_of_day",
+      "gain": 3912.0983443260193
+    },
+    {
+      "feature": "video_emb_4",
+      "gain": 3843.831705093384
+    },
+    {
+      "feature": "user_emb_38",
+      "gain": 3374.840835571289
+    },
+    {
+      "feature": "user_session_duration_minutes",
+      "gain": 3173.645438671112
+    },
+    {
+      "feature": "user_emb_6",
+      "gain": 3159.5423035621643
+    },
+    {
+      "feature": "category_tag_7",
+      "gain": 3130.895483016968
+    },
+    {
+      "feature": "user_emb_49",
+      "gain": 3096.1469826698303
+    },
+    {
+      "feature": "user_session_id",
+      "gain": 3059.162285089493
+    },
+    {
+      "feature": "engagement_rate",
+      "gain": 3028.877651453018
+    },
+    {
+      "feature": "user_emb_10",
+      "gain": 2976.162355899811
+    },
+    {
+      "feature": "video_emb_11",
+      "gain": 2975.999279499054
+    },
+    {
+      "feature": "user_emb_7",
+      "gain": 2966.0253138542175
+    },
+    {
+      "feature": "video_emb_12",
+      "gain": 2941.8982648849487
+    },
+    {
+      "feature": "user_emb_17",
+      "gain": 2912.2493476867676
+    },
+    {
+      "feature": "user_emb_44",
+      "gain": 2908.1205339431763
+    },
+    {
+      "feature": "user_emb_22",
+      "gain": 2894.3709654808044
+    },
+    {
+      "feature": "user_emb_35",
+      "gain": 2858.661075115204
+    },
+    {
+      "feature": "user_emb_23",
+      "gain": 2851.889654636383
+    },
+    {
+      "feature": "user_emb_14",
+      "gain": 2714.0179421901703
+    },
+    {
+      "feature": "user_emb_39",
+      "gain": 2665.524523496628
+    },
+    {
+      "feature": "user_emb_29",
+      "gain": 2664.0924787521362
+    },
+    {
+      "feature": "user_emb_37",
+      "gain": 2658.518274307251
+    },
+    {
+      "feature": "user_emb_40",
+      "gain": 2656.929472923279
+    },
+    {
+      "feature": "user_emb_47",
+      "gain": 2652.7271208763123
+    },
+    {
+      "feature": "user_emb_3",
+      "gain": 2645.57080245018
+    },
+    {
+      "feature": "user_emb_26",
+      "gain": 2616.2261102199554
+    },
+    {
+      "feature": "user_emb_1",
+      "gain": 2562.593493461609
+    },
+    {
+      "feature": "user_emb_48",
+      "gain": 2497.973870277405
+    },
+    {
+      "feature": "user_emb_43",
+      "gain": 2490.5928876399994
+    },
+    {
+      "feature": "user_emb_15",
+      "gain": 2482.9095816612244
+    },
+    {
+      "feature": "user_emb_36",
+      "gain": 2480.8876481056213
+    },
+    {
+      "feature": "user_emb_30",
+      "gain": 2465.008987426758
+    },
+    {
+      "feature": "user_emb_46",
+      "gain": 2453.639298915863
+    },
+    {
+      "feature": "user_emb_33",
+      "gain": 2448.3071098327637
+    },
+    {
+      "feature": "user_emb_13",
+      "gain": 2439.1184771060944
+    },
+    {
+      "feature": "video_emb_34",
+      "gain": 2436.757975578308
+    },
+    {
+      "feature": "video_emb_22",
+      "gain": 2434.533788204193
+    },
+    {
+      "feature": "video_emb_7",
+      "gain": 2427.7739310264587
+    },
+    {
+      "feature": "user_emb_21",
+      "gain": 2420.949646949768
+    },
+    {
+      "feature": "user_emb_9",
+      "gain": 2409.392070055008
+    },
+    {
+      "feature": "user_emb_42",
+      "gain": 2405.056514263153
+    },
+    {
+      "feature": "user_emb_12",
+      "gain": 2404.9557070732117
+    },
+    {
+      "feature": "user_emb_18",
+      "gain": 2404.0889525413513
+    },
+    {
+      "feature": "user_emb_25",
+      "gain": 2393.3018169403076
+    },
+    {
+      "feature": "user_emb_20",
+      "gain": 2383.6562793254852
+    },
+    {
+      "feature": "video_emb_2",
+      "gain": 2374.2203798294067
+    },
+    {
+      "feature": "user_emb_16",
+      "gain": 2373.8024673461914
+    },
+    {
+      "feature": "video_emb_15",
+      "gain": 2364.2248446941376
+    },
+    {
+      "feature": "user_emb_5",
+      "gain": 2353.3232679367065
+    },
+    {
+      "feature": "video_emb_43",
+      "gain": 2350.8449523448944
+    },
+    {
+      "feature": "user_emb_34",
+      "gain": 2346.0144472122192
+    },
+    {
+      "feature": "user_emb_27",
+      "gain": 2317.9161219596863
+    },
+    {
+      "feature": "user_emb_4",
+      "gain": 2309.352484226227
+    },
+    {
+      "feature": "video_emb_10",
+      "gain": 2276.098054409027
+    },
+    {
+      "feature": "video_liked_sum",
+      "gain": 2269.8476536273956
+    },
+    {
+      "feature": "user_emb_28",
+      "gain": 2259.683227777481
+    },
+    {
+      "feature": "user_emb_24",
+      "gain": 2225.810788869858
+    },
+    {
+      "feature": "user_emb_8",
+      "gain": 2216.554971218109
+    },
+    {
+      "feature": "video_emb_31",
+      "gain": 2212.9714760780334
+    },
+    {
+      "feature": "user_emb_45",
+      "gain": 2205.268124818802
+    },
+    {
+      "feature": "category_tag_28",
+      "gain": 2201.454554080963
+    },
+    {
+      "feature": "video_emb_18",
+      "gain": 2186.3375306129456
+    },
+    {
+      "feature": "user_emb_2",
+      "gain": 2170.489887714386
+    },
+    {
+      "feature": "user_emb_11",
+      "gain": 2170.428367614746
+    },
+    {
+      "feature": "video_emb_3",
+      "gain": 2154.2871747016907
+    },
+    {
+      "feature": "user_emb_19",
+      "gain": 2137.947637796402
+    },
+    {
+      "feature": "video_emb_24",
+      "gain": 2135.261360645294
+    },
+    {
+      "feature": "video_emb_44",
+      "gain": 2121.5535259246826
+    },
+    {
+      "feature": "user_emb_31",
+      "gain": 2100.431161403656
+    },
+    {
+      "feature": "user_emb_41",
+      "gain": 2083.6841559410095
+    },
+    {
+      "feature": "user_emb_32",
+      "gain": 2047.912621498108
+    },
+    {
+      "feature": "category_tag_9",
+      "gain": 2006.9761509895325
+    },
+    {
+      "feature": "video_emb_8",
+      "gain": 1995.1361846923828
+    },
+    {
+      "feature": "category_tag_6",
+      "gain": 1992.195979833603
+    },
+    {
+      "feature": "video_emb_41",
+      "gain": 1961.7417359352112
+    },
+    {
+      "feature": "video_emb_14",
+      "gain": 1908.5014052391052
+    },
+    {
+      "feature": "hour_weekend_interaction",
+      "gain": 1893.8392872810364
+    },
+    {
+      "feature": "video_emb_13",
+      "gain": 1843.8726544380188
+    },
+    {
+      "feature": "user_liked_mean",
+      "gain": 1819.6159563064575
+    },
+    {
+      "feature": "video_emb_42",
+      "gain": 1740.4428029060364
+    },
+    {
+      "feature": "video_emb_38",
+      "gain": 1711.3348927497864
+    },
+    {
+      "feature": "video_emb_32",
+      "gain": 1689.854437828064
+    },
+    {
+      "feature": "video_emb_25",
+      "gain": 1681.953284740448
+    },
+    {
+      "feature": "video_emb_21",
+      "gain": 1681.4076397418976
+    },
+    {
+      "feature": "video_emb_27",
+      "gain": 1638.6557245254517
+    },
+    {
+      "feature": "video_emb_29",
+      "gain": 1629.091856956482
+    },
+    {
+      "feature": "video_emb_45",
+      "gain": 1615.789219379425
+    },
+    {
+      "feature": "video_emb_28",
+      "gain": 1602.4480533599854
+    },
+    {
+      "feature": "svd_affinity",
+      "gain": 1586.0473461151123
+    },
+    {
+      "feature": "video_emb_20",
+      "gain": 1579.5419206619263
+    },
+    {
+      "feature": "video_emb_47",
+      "gain": 1559.1854004859924
+    },
+    {
+      "feature": "video_emb_48",
+      "gain": 1535.6851930618286
+    },
+    {
+      "feature": "video_emb_49",
+      "gain": 1532.867075920105
+    },
+    {
+      "feature": "video_emb_40",
+      "gain": 1531.4446811676025
+    },
+    {
+      "feature": "video_emb_39",
+      "gain": 1518.8890371322632
+    },
+    {
+      "feature": "video_emb_46",
+      "gain": 1508.8818318843842
+    },
+    {
+      "feature": "video_emb_37",
+      "gain": 1499.7869009971619
+    },
+    {
+      "feature": "video_emb_30",
+      "gain": 1371.385142326355
+    },
+    {
+      "feature": "video_emb_9",
+      "gain": 1357.9696626663208
+    },
+    {
+      "feature": "video_emb_26",
+      "gain": 1340.589373588562
+    },
+    {
+      "feature": "category_tag_22",
+      "gain": 1320.268051147461
+    },
+    {
+      "feature": "video_emb_16",
+      "gain": 1292.751284122467
+    },
+    {
+      "feature": "video_emb_33",
+      "gain": 1261.1712589263916
+    },
+    {
+      "feature": "video_emb_35",
+      "gain": 1251.8513069152832
+    },
+    {
+      "feature": "video_emb_36",
+      "gain": 1193.8937602043152
+    },
+    {
+      "feature": "video_cold_start",
+      "gain": 1157.9393210411072
+    },
+    {
+      "feature": "video_emb_5",
+      "gain": 1128.0587134361267
+    },
+    {
+      "feature": "video_emb_17",
+      "gain": 1099.2270827293396
+    },
+    {
+      "feature": "video_emb_19",
+      "gain": 1068.811602115631
+    },
+    {
+      "feature": "upload_type_Kmovie",
+      "gain": 1031.0835127830505
+    },
+    {
+      "feature": "video_emb_23",
+      "gain": 998.5594596862793
+    },
+    {
+      "feature": "category_tag_15",
+      "gain": 926.3145785331726
+    },
+    {
+      "feature": "upload_type_LongPicture",
+      "gain": 915.0668525695801
+    },
+    {
+      "feature": "upload_type_Web",
+      "gain": 911.0821814537048
+    },
+    {
+      "feature": "upload_type_LongImport",
+      "gain": 902.8991484642029
+    },
+    {
+      "feature": "category_tag_19",
+      "gain": 879.7799963951111
+    },
+    {
+      "feature": "category_tag_4",
+      "gain": 810.791985988617
+    },
+    {
+      "feature": "category_tag_17",
+      "gain": 804.9360775947571
+    },
+    {
+      "feature": "user_active_degree_full_active",
+      "gain": 778.4081597328186
+    },
+    {
+      "feature": "category_tag_18",
+      "gain": 776.574028968811
+    },
+    {
+      "feature": "category_tag_2",
+      "gain": 755.4919674396515
+    },
+    {
+      "feature": "video_type_AD",
+      "gain": 724.0136098861694
+    },
+    {
+      "feature": "user_session_length",
+      "gain": 631.372968673706
+    },
+    {
+      "feature": "category_tag_29",
+      "gain": 583.3232197761536
+    },
+    {
+      "feature": "category_tag_12",
+      "gain": 572.233537197113
+    },
+    {
+      "feature": "category_tag_30",
+      "gain": 520.52871966362
+    },
+    {
+      "feature": "is_live_streamer",
+      "gain": 510.1233563423157
+    },
+    {
+      "feature": "category_tag_10",
+      "gain": 451.7901620864868
+    },
+    {
+      "feature": "user_liked_sum",
+      "gain": 419.35943126678467
+    },
+    {
+      "feature": "day_period_afternoon",
+      "gain": 409.2756886482239
+    },
+    {
+      "feature": "category_tag_26",
+      "gain": 366.70804929733276
+    },
+    {
+      "feature": "category_tag_42",
+      "gain": 366.0591778755188
+    },
+    {
+      "feature": "upload_type_UNKNOWN",
+      "gain": 352.0884699821472
+    },
+    {
+      "feature": "upload_type_PictureSet",
+      "gain": 347.02764654159546
+    },
+    {
+      "feature": "is_video_author",
+      "gain": 344.9790906906128
+    },
+    {
+      "feature": "category_tag_37",
+      "gain": 332.15459156036377
+    },
+    {
+      "feature": "category_tag_27",
+      "gain": 325.9836401939392
+    },
+    {
+      "feature": "day_period_morning",
+      "gain": 315.76730155944824
+    },
+    {
+      "feature": "category_tag_35",
+      "gain": 313.6645905971527
+    },
+    {
+      "feature": "video_shared_mean",
+      "gain": 306.2707591056824
+    },
+    {
+      "feature": "category_tag_unknown",
+      "gain": 301.26297092437744
+    },
+    {
+      "feature": "upload_type_ShortImport",
+      "gain": 295.26135420799255
+    },
+    {
+      "feature": "user_recent_engagement",
+      "gain": 265.4317111968994
+    },
+    {
+      "feature": "category_tag_5",
+      "gain": 252.28205919265747
+    },
+    {
+      "feature": "user_active_degree_middle_active",
+      "gain": 240.95110034942627
+    },
+    {
+      "feature": "category_tag_13",
+      "gain": 237.79629015922546
+    },
+    {
+      "feature": "category_tag_11",
+      "gain": 228.94588804244995
+    },
+    {
+      "feature": "category_tag_8",
+      "gain": 216.32091093063354
+    },
+    {
+      "feature": "category_tag_62",
+      "gain": 208.7299609184265
+    },
+    {
+      "feature": "user_active_degree_high_active",
+      "gain": 206.1768708229065
+    },
+    {
+      "feature": "category_tag_36",
+      "gain": 159.85546016693115
+    },
+    {
+      "feature": "category_tag_14",
+      "gain": 156.31178045272827
+    },
+    {
+      "feature": "recency_days",
+      "gain": 138.25830030441284
+    },
+    {
+      "feature": "user_shared_mean",
+      "gain": 132.5546793937683
+    },
+    {
+      "feature": "video_type_NORMAL",
+      "gain": 124.10071039199829
+    },
+    {
+      "feature": "category_tag_25",
+      "gain": 116.8005199432373
+    },
+    {
+      "feature": "category_tag_1",
+      "gain": 108.74359083175659
+    },
+    {
+      "feature": "category_tag_21",
+      "gain": 86.30543041229248
+    },
+    {
+      "feature": "upload_type_ShareFromOtherApp",
+      "gain": 68.84467124938965
+    },
+    {
+      "feature": "upload_type_LongCamera",
+      "gain": 63.04431915283203
+    },
+    {
+      "feature": "user_active_degree_2_14_day_new",
+      "gain": 60.143718242645264
+    },
+    {
+      "feature": "category_tag_34",
+      "gain": 59.333528995513916
+    },
+    {
+      "feature": "upload_type_ShortCamera",
+      "gain": 50.96108102798462
+    },
+    {
+      "feature": "category_tag_38",
+      "gain": 43.81521987915039
+    },
+    {
+      "feature": "video_popularity",
+      "gain": 35.253180503845215
+    },
+    {
+      "feature": "day_period_night",
+      "gain": 27.231980323791504
+    },
+    {
+      "feature": "category_tag_16",
+      "gain": 26.656439304351807
+    },
+    {
+      "feature": "category_tag_24",
+      "gain": 22.190189838409424
+    },
+    {
+      "feature": "category_tag_67",
+      "gain": 11.603140354156494
+    },
+    {
+      "feature": "video_shared_sum",
+      "gain": 8.28003978729248
+    },
+    {
+      "feature": "is_weekend",
+      "gain": 0.0
+    },
+    {
+      "feature": "month",
+      "gain": 0.0
+    },
+    {
+      "feature": "is_lowactive_period",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_shared_sum",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_active_degree_low_active",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_active_degree_single_low_active",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_active_degree_30day_retention",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_active_degree_day_new",
+      "gain": 0.0
+    },
+    {
+      "feature": "user_active_degree_UNKNOWN",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_tag_23",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_tag_40",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_tag_56",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_tag_65",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_tag_68",
+      "gain": 0.0
+    },
+    {
+      "feature": "category_unknown",
+      "gain": 0.0
+    },
+    {
+      "feature": "upload_type_AiCutVideo",
+      "gain": 0.0
+    },
+    {
+      "feature": "upload_type_FollowShoot",
+      "gain": 0.0
+    },
+    {
+      "feature": "upload_type_LipsSync",
+      "gain": 0.0
+    },
+    {
+      "feature": "upload_type_PhotoCopy",
+      "gain": 0.0
+    },
+    {
+      "feature": "upload_type_unknown",
+      "gain": 0.0
+    },
+    {
+      "feature": "video_type_UNKNOWN",
+      "gain": 0.0
+    },
+    {
+      "feature": "video_type_unknown",
+      "gain": 0.0
+    },
+    {
+      "feature": "day_period_evening",
+      "gain": 0.0
+    }
+  ],
+  "feature_group_importance": [
+    {
+      "group": "Co-watch history",
+      "share": 0.6347641683866252
+    },
+    {
+      "group": "Video history & popularity",
+      "share": 0.19577349588087783
+    },
+    {
+      "group": "User watch history",
+      "share": 0.053676273212711324
+    },
+    {
+      "group": "SVD embeddings",
+      "share": 0.04555506943660303
+    },
+    {
+      "group": "Video metadata",
+      "share": 0.03414800798002343
+    },
+    {
+      "group": "Category & creator watch history",
+      "share": 0.027979541474778415
+    },
+    {
+      "group": "User profile",
+      "share": 0.005787154833683514
+    },
+    {
+      "group": "Request context",
+      "share": 0.0023162887946972595
+    }
+  ],
+  "seconds": 3677.510617468
+}

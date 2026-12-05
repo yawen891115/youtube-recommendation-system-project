@@ -1,15 +1,24 @@
-# Dataset
+# Data
 
-All three raw CSV files are included in full and are byte-identical to the supplied project archives. There is no external data download or credentials requirement. The data source is the user-supplied project package; the materials do not establish that it contains live YouTube traffic.
+100,000 real plays from **KuaiRand-Pure** (Kuaishou), rebuilt by `scripts/prepare_kuairand.py`.
+Source: Gao et al., "KuaiRand: An Unbiased Sequential Recommendation Dataset with Randomly Exposed
+Videos", CIKM 2022, <https://kuairand.com>, licensed CC BY-SA 4.0. This subset is shared under the
+same licence.
 
-| File | Rows | Fields |
+| File | Rows | Columns |
 | --- | ---: | --- |
-| users.csv | 10,000 | user_id, age, gender, preferred_category, join_date |
-| videos.csv | 10,000 | video_id, creator_id, category, duration_sec, view_count, upload_date |
-| interactions_cleaned.csv | 100,000 | user_id, video_id, watch_time, liked, shared, timestamp |
+| `users.csv` | 4,088 | `user_id`, `user_active_degree`, `is_lowactive_period`, `is_live_streamer`, `is_video_author`, `follow_user_num`, `fans_user_num`, `friend_user_num`, `register_days` |
+| `videos.csv` | 7,583 | `video_id`, `creator_id`, `category`, `duration_sec`, `video_type`, `upload_type`, `upload_date` |
+| `interactions_cleaned.csv` | 100,000 | `user_id`, `video_id`, `watch_time`, `liked`, `shared`, `long_view`, `timestamp` |
 
-Identifiers are pseudonymous strings. Dates are normalized to UTC by the loader; the original CSV bytes are preserved. The prediction label is `liked`; `shared` is used only in prior-history aggregates. `view_count` is a catalog snapshot and is excluded from historical features to avoid using an unknown-time aggregate.
+A play is a logged standard-feed row with `is_click == 1`. `liked`, `shared` and `long_view` come
+from `is_like`, `is_forward` and `long_view`. Users are drawn at random (seed 42) until their plays
+reach 100,000; the earliest 100,000 plays form the dataset. The catalog is every video in
+`video_features_basic_pure.csv`; `category` is its first tag.
 
-Run `python -m src.data_validation` from the project root for integrity checks and distributions. Run `sha256sum -c checksums.sha256` from this directory to verify original file bytes. See `../reports/data-exploration.md` for timestamp anomalies and split statistics.
-
-The processed `.csv.xz` and `.parquet` each contain all 100,000 rows: IDs, timestamp, labels, split and 167 derived features. They are rebuilt from the raw tables by the training command. Their labels and split columns must not be used as model input. The original English assignment contains the detailed table definitions.
+```bash
+python scripts/prepare_kuairand.py --download                    # rebuild from the Zenodo archive
+python scripts/prepare_kuairand.py --download --mirror github    # or from the GitHub mirror
+sha256sum -c checksums.sha256                                    # run inside data/
+python -m src.data_validation                                    # schema checks and distributions
+```

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Recommendation Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: a tool page. Cool slate neutrals, one teal accent, amber marks the video the user really played.
+   Layout: header and stats, then a three-column workbench (history | recommendations | replay), then evidence. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#151a21; --muted:#5a6573; --line:#dce1e8;
+  --accent:#0b7a75; --accent-soft:#dff1ef; --played:#b86e00; --played-soft:#fdf0d9; --bad:#b3372f;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1217; --surface:#161b22; --ink:#e6eaef; --muted:#97a2af; --line:#28303a;
+    --accent:#4dc2ba; --accent-soft:#12302e; --played:#e3a43c; --played-soft:#33260f; --bad:#ef7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1217; --surface:#161b22; --ink:#e6eaef; --muted:#97a2af; --line:#28303a;
+  --accent:#4dc2ba; --accent-soft:#12302e; --played:#e3a43c; --played-soft:#33260f; --bad:#ef7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-body)}
+a{color:var(--accent)}
+h1,h2,h3{text-wrap:balance;margin:0;font-weight:600;line-height:1.2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.num,.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap" id="top">
+<style>
+#top{padding-top:32px;padding-bottom:8px}
+#top h1{font-size:30px;letter-spacing:-.01em}
+#top .lead{max-width:68ch;margin:10px 0 0;color:var(--muted);font-size:16px}
+#top .note{max-width:68ch;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font:500 24px/1.2 var(--font-mono);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+</style>
+<h1>Video Recommendation on KuaiRand</h1>
+<p class="lead">A ranker trained on 100,000 real Kuaishou plays. Pick a user and a moment to see the ten videos the model ranks first, then check where it placed the video that person actually watched next.</p>
+<p class="note">This page shows saved output of the trained model; no server runs behind it. The code, tests and the live FastAPI and Redis stack are in the <a href="https://github.com/yawen891115/youtube-recommendation-system-project">GitHub repository</a>.</p>
+<div class="stats" id="stats" aria-label="Headline results"></div>
+</header>
+
+<main class="wrap">
+
+<section id="try" aria-labelledby="try-h">
+<style>
+#try{margin-top:32px}
+#try h2,.sec h2{font-size:20px}
+#try .sub{margin:6px 0 16px;color:var(--muted);font-size:14px;max-width:72ch}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.field .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:260px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:0;border-right:1px solid var(--line);padding:8px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-selected="true"]{background:var(--accent);color:var(--surface);font-weight:600}
+.seg button:hover:not([aria-selected="true"]){background:var(--accent-soft)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h3{font-size:14px;margin-bottom:2px}
+.card .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.vid{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;min-width:0}
+.vid:first-of-type{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.tag{font:400 12px var(--font-mono);color:var(--muted)}
+.vid .id{font:500 13px var(--font-mono);white-space:nowrap}
+.vid .meta{margin-left:auto;font:400 12px var(--font-mono);color:var(--muted);text-align:right;white-space:nowrap}
+.liked{color:var(--accent);font-weight:600}
+.rec{padding:9px 0;border-top:1px solid var(--line)}
+.rec:first-of-type{border-top:0}
+.rec .row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.rank{width:22px;font:500 13px var(--font-mono);color:var(--muted);flex:none}
+.bar{height:6px;border-radius:3px;background:var(--accent-soft);margin:6px 0 0 30px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.why{margin:5px 0 0 30px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted)}
+.why b{font:500 12px var(--font-mono);color:var(--ink)}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--muted);white-space:nowrap}
+.badge.fav{border-color:var(--accent);color:var(--accent)}
+.played-box{background:var(--played-soft);border:1px solid var(--played);border-radius:6px;padding:8px 10px;font-size:13px}
+.played-box .id{font:500 13px var(--font-mono)}
+.rankline{margin:12px 0 6px;font-size:13px}
+.rankline b{font:600 22px var(--font-mono);font-variant-numeric:tabular-nums}
+.grid100{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin:8px 0}
+.grid100 i{aspect-ratio:1;border-radius:2px;background:var(--line)}
+.grid100 i.top{background:var(--accent-soft);outline:1px solid var(--accent)}
+.grid100 i.me{background:var(--played);outline:2px solid var(--played);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;vertical-align:-1px;background:var(--line)}
+.legend .l-top::before{background:var(--accent-soft);outline:1px solid var(--accent)}
+.legend .l-me::before{background:var(--played)}
+.top5 .vid.was{background:var(--played-soft);margin:0 -8px;padding:7px 8px;border-radius:4px}
+.summary{margin-top:16px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:14px}
+.summary b{font-family:var(--font-mono)}
+@media (max-width:1000px){.bench{grid-template-columns:minmax(0,1fr)}.bench .c-hist{order:3}}
+</style>
+<h2 id="try-h">Try the model</h2>
+<p class="sub">Users are a seeded random sample of people with a watch history and several first-time plays in the test period, not a hand-picked set. Each moment is a real play the model had not seen when it was trained.</p>
+<div class="controls">
+  <div class="field"><label for="user">User</label><select id="user"></select></div>
+  <div class="field"><span class="lab" id="moment-l">Moment</span><div class="seg" id="moments" role="tablist" aria-labelledby="moment-l"></div></div>
+</div>
+<div class="bench" id="bench" aria-live="polite">
+  <div class="card c-hist"><h3>Watched before</h3><p class="hint" id="hist-hint"></p><div id="hist"></div></div>
+  <div class="card"><h3>Top 10 recommended</h3><p class="hint" id="rec-hint"></p><div id="recs"></div></div>
+  <div class="card"><h3>The video they played next</h3><p class="hint" id="rp-hint"></p><div id="replay"></div></div>
+</div>
+<div class="summary" id="summary"></div>
+</section>
+
+<section class="sec" id="eval" aria-labelledby="eval-h">
+<style>
+.sec{margin-top:40px}
+.sec .sub{margin:6px 0 14px;color:var(--muted);font-size:14px;max-width:72ch}
+.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 14px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border-top:0;font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.r,th.r{text-align:right}
+tr.final td{background:var(--accent-soft);font-weight:600}
+.meter{display:inline-block;width:140px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted)}
+tr.final .meter i{background:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+#groups{max-width:640px}
+</style>
+<h2 id="eval-h">How well it works</h2>
+<p class="sub">Offline test on the last 20% of plays in time order. Each query is one real first-time play against 99 videos the user never played, so scores are higher than they would be over the full catalog. The best baseline was picked on validation data, and the test split was scored once.</p>
+<div class="tablebox"><table id="bench-table"><thead><tr><th>Model</th><th>Family</th><th class="r">Test NDCG@10</th><th></th><th class="r">95% interval</th><th class="r">Hit rate @10</th></tr></thead><tbody></tbody></table></div>
+<div class="two">
+  <div class="card" style="padding:0"><div class="tablebox" style="border:0"><table id="ablate"><thead><tr><th>Variant of the final ranker</th><th class="r">NDCG@10</th><th class="r">Change [95% interval]</th><th class="r">p</th></tr></thead><tbody></tbody></table></div><p class="hint" style="padding:0 14px 12px;margin:0" id="ablate-note"></p></div>
+  <div class="card"><h3>Where the ranker looks</h3><p class="hint">Share of split gain by feature group</p><div id="groups"></div></div>
+</div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.flow li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;counter-increment:s}
+.flow li::before{content:counter(s);display:block;font:500 12px var(--font-mono);color:var(--accent);margin-bottom:4px}
+.flow b{display:block;font-size:14px;margin-bottom:2px}
+.flow span{color:var(--muted)}
+</style>
+<h2 id="how-h">How a request is served</h2>
+<p class="sub">Every step in the order a <span class="mono">/recommend</span> call runs it.</p>
+<ol class="flow">
+  <li><b>Play log</b><span>100,000 plays from KuaiRand-Pure, 4,088 users and 7,583 videos.</span></li>
+  <li><b>Point-in-time features</b><span>235 features per user and video, built only from plays before the request.</span></li>
+  <li><b>Retrieve</b><span>Up to 300 unseen videos: the user's top categories first, then popularity.</span></li>
+  <li><b>Rank</b><span>LightGBM LambdaRank scores the 300 and keeps the top ten.</span></li>
+  <li><b>Serve</b><span>FastAPI response cached in Redis, with Prometheus metrics and a Streamlit UI.</span></li>
+</ol>
+</section>
+
+<section class="sec" id="speed" aria-labelledby="speed-h">
+<h2 id="speed-h">Latency</h2>
+<p class="sub" id="speed-sub"></p>
+<div class="tablebox"><table id="lat"><thead><tr><th>Path</th><th class="r">Clients</th><th class="r">p50</th><th class="r">p95</th><th class="r">p99</th><th class="r">Throughput</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="sec" id="limits" aria-labelledby="limits-h">
+<style>
+.limits{margin:10px 0 0;padding-left:20px;max-width:76ch;color:var(--muted)}
+.limits li{margin:4px 0}
+footer{margin:40px 0 48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer code{font:400 12px var(--font-mono);color:var(--ink)}
+</style>
+<h2 id="limits-h">What this does not show</h2>
+<ul class="limits">
+  <li>The metrics use one real play against 99 sampled videos. They are not full-catalog numbers, and no online engagement lift was measured.</li>
+  <li>KuaiRand hides titles and media, so videos appear as an ID, a tag and a duration.</li>
+  <li>The recommended lists skip every video the user ever played, including later ones, so they cannot contain the video marked as played next. That check uses the 100-video comparison.</li>
+  <li>Latency was measured with the load generator on the same two-core machine as the API.</li>
+</ul>
+</section>
+
+<footer>
+  Rebuild this page's data with <code>python scripts/export_demo.py</code>. <span id="foot"></span>
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var D, S = {u:0, r:0};
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+function f3(x){ return x.toFixed(3); }
+function hue(tag){ var h = 0; for(var i=0;i<tag.length;i++) h = (h*31 + tag.charCodeAt(i)) % 360; return h; }
+function dot(tag){ var d = el("span","dot"); d.style.background = "hsl(" + hue(tag) + " 58% 50%)"; return d; }
+function dur(s){ return s >= 60 ? Math.floor(s/60) + "m " + Math.round(s%60) + "s" : Math.round(s) + "s"; }
+function thousands(n){ return n.toLocaleString("en-US"); }
+
+function videoLine(v, extra){
+  var r = el("div","vid"); r.appendChild(dot(v.category));
+  r.appendChild(el("span","id",v.video_id)); r.appendChild(el("span","tag",v.category));
+  r.appendChild(el("span","meta", extra)); return r;
+}
+
+function renderStats(){
+  var b = D.benchmark, final = b.filter(function(x){return x.model===D.meta.final_model;})[0];
+  var base = b.filter(function(x){return x.model===D.meta.best_baseline;})[0];
+  var sig = D.significance, lat = D.latency.rows;
+  function row(p){ return lat.filter(function(x){return x.phase===p && x.concurrency===1;})[0]; }
+  var miss = row("recommend_cache_miss"), hit = row("recommend_cache_hit");
+  var items = [
+    [f3(final.test_ndcg10) + " vs " + f3(base.test_ndcg10), "Test NDCG@10, LambdaRank vs the best baseline (logistic regression). Paired bootstrap difference " + (sig.mean_difference>=0?"+":"") + sig.mean_difference.toFixed(3) + ", p < 0.001, over " + thousands(D.meta.test_queries) + " queries."],
+    [miss.p95_ms.toFixed(0) + " ms / " + hit.p95_ms.toFixed(1) + " ms", "p95 of /recommend: ranking 300 candidates, and a Redis cache hit. One client, two vCPUs."],
+    [thousands(D.meta.data.interactions) + " plays", thousands(D.meta.data.users) + " users and " + thousands(D.meta.data.videos) + " videos, " + D.meta.data.first_interaction.slice(0,10) + " to " + D.meta.data.last_interaction.slice(0,10) + "."]
+  ];
+  var box = $("stats"); clear(box);
+  items.forEach(function(it){ var s = el("div","stat"); s.appendChild(el("b","",it[0])); s.appendChild(el("span","",it[1])); box.appendChild(s); });
+}
+
+function renderControls(){
+  var sel = $("user"); clear(sel);
+  D.users.forEach(function(u,i){
+    var o = el("option","",u.user_id + " · " + u.profile.activity.replace(/_/g," ") + " · " + u.requests[0].history_events + "+ plays");
+    o.value = i; sel.appendChild(o);
+  });
+  sel.addEventListener("change", function(){ S.u = +sel.value; S.r = 0; render(); });
+  renderMoments();
+}
+function renderMoments(){
+  var box = $("moments"); clear(box);
+  D.users[S.u].requests.forEach(function(r,i){
+    var b = el("button","",r.time); b.type = "button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", String(i===S.r));
+    b.addEventListener("click", function(){ S.r = i; render(); });
+    box.appendChild(b);
+  });
+}
+
+function render(){
+  var u = D.users[S.u], q = u.requests[S.r];
+  renderMoments();
+  $("hist-hint").textContent = u.user_id + " had " + q.history_events + " plays before " + q.time + " UTC. Last " + q.recent.length + " shown.";
+  var h = $("hist"); clear(h);
+  q.recent.slice().reverse().forEach(function(p){
+    var line = videoLine(p, dur(p.watch_sec) + " of " + dur(p.duration_sec) + (p.liked ? " " : ""));
+    if(p.liked){ var l = el("span","liked","liked"); line.querySelector(".meta").appendChild(l); }
+    h.appendChild(line);
+  });
+  var fav = q.top_categories.join(", ") || "none";
+  $("rec-hint").textContent = "Retrieved " + q.candidates + " candidates from the user's top categories (" + fav + ") and popularity, then ranked them.";
+  var recs = $("recs"); clear(recs);
+  var max = Math.max.apply(null, q.recommendations.map(function(x){return x.score;}));
+  var min = Math.min.apply(null, q.recommendations.map(function(x){return x.score;}));
+  q.recommendations.forEach(function(r){
+    var box = el("div","rec"), row = el("div","row");
+    row.appendChild(el("span","rank",String(r.rank))); row.appendChild(dot(r.category));
+    row.appendChild(el("span","mono",r.video_id)); row.appendChild(el("span","tag",r.category));
+    if(r.favourite_category) row.appendChild(el("span","badge fav","top category"));
+    var sc = el("span","meta mono", f3(r.score)); sc.style.marginLeft = "auto"; row.appendChild(sc);
+    box.appendChild(row);
+    var bar = el("div","bar"), fill = el("i"); fill.style.width = (12 + 88*(r.score-min)/Math.max(max-min,1e-9)) + "%"; bar.appendChild(fill); box.appendChild(bar);
+    var why = el("div","why");
+    r.reasons.filter(function(x){return x.value>0;}).slice(0,2).forEach(function(x){
+      var s = el("span","",x.group + " "); s.appendChild(el("b","","+" + x.value.toFixed(2))); why.appendChild(s);
+    });
+    box.appendChild(why); recs.appendChild(box);
+  });
+
+  var rp = q.replay;
+  $("rp-hint").textContent = "At " + q.time + " UTC. Ranked against 99 random videos the user never played.";
+  var out = $("replay"); clear(out);
+  var pb = el("div","played-box");
+  var line = el("div","", ""); line.appendChild(el("span","id",rp.played.video_id)); line.appendChild(document.createTextNode("  " + rp.played.category + " · " + dur(rp.played.duration_sec)));
+  pb.appendChild(el("div","tag","Actually played")); pb.appendChild(line); out.appendChild(pb);
+  var rl = el("div","rankline"); rl.appendChild(document.createTextNode("The model ranked it ")); rl.appendChild(el("b","","#" + rp.rank));
+  rl.appendChild(document.createTextNode(" of " + rp.candidates + (rp.rank <= 10 ? ", inside the top 10." : ", outside the top 10."))); out.appendChild(rl);
+  var g = el("div","grid100"); g.setAttribute("role","img"); g.setAttribute("aria-label","Position " + rp.rank + " of " + rp.candidates);
+  for(var i=1;i<=rp.candidates;i++){ var c = el("i", i===rp.rank ? "me" : (i<=10 ? "top" : "")); g.appendChild(c); }
+  out.appendChild(g);
+  var lg = el("div","legend"); lg.appendChild(el("span","l-top","top 10")); lg.appendChild(el("span","l-me","played video")); out.appendChild(lg);
+  var t5 = el("div","top5"); t5.appendChild(el("div","hint","Model's top 5 of the 100"));
+  t5.style.marginTop = "12px";
+  rp.top5.forEach(function(v,i){ var x = videoLine(v, f3(v.score)); if(v.was_played) x.className += " was"; x.insertBefore(el("span","rank",String(i+1)), x.firstChild); t5.appendChild(x); });
+  out.appendChild(t5);
+  renderSummary();
+}
+
+function renderSummary(){
+  var ranks = [];
+  D.users.forEach(function(u){ u.requests.forEach(function(r){ ranks.push(r.replay.rank); }); });
+  ranks.sort(function(a,b){return a-b;});
+  var top10 = ranks.filter(function(x){return x<=10;}).length;
+  var med = ranks.length%2 ? ranks[(ranks.length-1)/2] : (ranks[ranks.length/2-1]+ranks[ranks.length/2])/2;
+  var hr = D.benchmark.filter(function(x){return x.model===D.meta.final_model;})[0].test_hr10;
+  var s = $("summary"); clear(s);
+  s.appendChild(document.createTextNode("Across all " + ranks.length + " moments here, the played video landed in the top 10 "));
+  s.appendChild(el("b","",top10 + " times")); s.appendChild(document.createTextNode(", at a median position of ")); s.appendChild(el("b","",String(med)));
+  s.appendChild(document.createTextNode(" and a worst position of ")); s.appendChild(el("b","",String(ranks[ranks.length-1])));
+  s.appendChild(document.createTextNode(". Over all " + thousands(D.meta.test_queries) + " test queries the hit rate at 10 is " + hr.toFixed(3) + ". These " + D.users.length + " users are a random draw from " + D.meta.sample.eligible_users + " eligible users (seed " + D.meta.sample.seed + "), so misses are included."));
+}
+
+function renderEval(){
+  var tb = document.querySelector("#bench-table tbody"); clear(tb);
+  D.benchmark.forEach(function(b){
+    var tr = el("tr", b.model===D.meta.final_model ? "final" : "");
+    var name = b.model.replace(/_/g," ") + (b.model===D.meta.best_baseline ? " (best baseline)" : "");
+    tr.appendChild(el("td","",name)); tr.appendChild(el("td","",b.family));
+    tr.appendChild(el("td","r num",f3(b.test_ndcg10)));
+    var m = el("td"); var mt = el("span","meter"), fill = el("i"); fill.style.width = (b.test_ndcg10/0.6*100) + "%"; mt.appendChild(fill); m.appendChild(mt); tr.appendChild(m);
+    tr.appendChild(el("td","r num","[" + f3(b.ci_low) + ", " + f3(b.ci_high) + "]"));
+    tr.appendChild(el("td","r num",f3(b.test_hr10))); tb.appendChild(tr);
+  });
+  var labels = {pointwise_binary_objective:"Pointwise binary objective instead of LambdaRank", without_user_watch_history:"Without user watch-history features", without_svd_embeddings:"Without SVD embeddings"};
+  function sgn(x){ return (x>=0?"+":"\u2212") + Math.abs(x).toFixed(3); }
+  var ab = document.querySelector("#ablate tbody"); clear(ab);
+  var ties = [];
+  D.ablations.forEach(function(a){
+    var d = a.difference, tr = el("tr");
+    tr.appendChild(el("td","",labels[a.name] || a.name.replace(/_/g," ")));
+    tr.appendChild(el("td","r num", f3(a.test_ndcg10)));
+    tr.appendChild(el("td","r num", sgn(-d.mean_difference) + " [" + sgn(-d.high) + ", " + sgn(-d.low) + "]"));
+    tr.appendChild(el("td","r num", d.p_value < 0.001 ? "< 0.001" : d.p_value.toFixed(2)));
+    if(d.p_value >= 0.05) ties.push(labels[a.name] || a.name);
+    ab.appendChild(tr);
+  });
+  $("ablate-note").textContent = "Change is variant minus final, same tuned parameters, paired bootstrap on the test queries." + (ties.length ? " " + ties.join(", ") + " is within noise of the final ranker." : "");
+  var g = $("groups"); clear(g);
+  var top = D.feature_groups[0].share;
+  D.feature_groups.forEach(function(x){
+    var r = el("div","vid"); r.style.display = "grid"; r.style.gridTemplateColumns = "minmax(0,1fr) 120px 48px"; r.style.gap = "10px";
+    r.appendChild(el("span","",x.group));
+    var m = el("span","meter"), fill = el("i"); fill.style.width = (x.share/top*100) + "%"; fill.style.background = "var(--accent)"; m.style.width = "100%"; m.appendChild(fill); r.appendChild(m);
+    r.appendChild(el("span","meta num",(x.share*100).toFixed(1) + "%")); g.appendChild(r);
+  });
+}
+
+function renderLatency(){
+  $("speed-sub").textContent = "Measured " + D.latency.measured_at + " on " + D.latency.label.replace("sandbox-","a ").replace("cpu"," vCPU") + " machine, 1,000 requests per row, real Redis. A cache miss ranks up to 300 candidates.";
+  var tb = document.querySelector("#lat tbody"); clear(tb);
+  var names = {recommend_cache_miss:"/recommend, cache miss", recommend_cache_hit:"/recommend, Redis cache hit"};
+  D.latency.rows.filter(function(r){ return names[r.phase]; }).forEach(function(r){
+    var tr = el("tr"); tr.appendChild(el("td","",names[r.phase])); tr.appendChild(el("td","r num",String(r.concurrency)));
+    tr.appendChild(el("td","r num",r.p50_ms.toFixed(1) + " ms")); tr.appendChild(el("td","r num",r.p95_ms.toFixed(1) + " ms"));
+    tr.appendChild(el("td","r num",r.p99_ms.toFixed(1) + " ms")); tr.appendChild(el("td","r num",r.throughput_rps.toFixed(0) + " req/s")); tb.appendChild(tr);
+  });
+  $("foot").textContent = "Model version " + D.meta.model_version + ".";
+}
+
+fetch("demo-data.json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+  D = d; renderStats(); renderControls(); render(); renderEval(); renderLatency();
+}).catch(function(){
+  var b = $("bench"); clear(b);
+  b.appendChild(el("p","","The demo data did not load. If you opened this file from disk, serve the docs folder instead: python -m http.server -d docs"));
+});
+})();
+</script>
+</body>
+</html>

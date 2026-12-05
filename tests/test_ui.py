@@ -6,7 +6,7 @@ import httpx
 from streamlit.testing.v1 import AppTest
 
 CLIENT = httpx.Client
-APP = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+APP = Path(__file__).resolve().parents[1] / "src" / "streamlit_app.py"
 
 
 def recommendation(request):

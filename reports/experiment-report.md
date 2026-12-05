@@ -5,15 +5,15 @@ Results below come from 100,000 real KuaiRand-Pure plays with chronological hold
 | Model | Validation AUC | Accuracy | Average precision |
 | --- | ---: | ---: | ---: |
 | logistic_regression | 0.8586 | 0.8987 | 0.3412 |
-| random_forest | 0.8548 | 0.9349 | 0.2960 |
-| gradient_boosting | 0.8686 | 0.9671 | 0.3623 |
-| lightgbm | 0.8732 | 0.8774 | 0.3462 |
-| lightgbm_optuna | 0.8784 | 0.8704 | 0.3719 |
+| random_forest | 0.8590 | 0.9386 | 0.3082 |
+| gradient_boosting | 0.8686 | 0.9671 | 0.3622 |
+| lightgbm | 0.8736 | 0.8777 | 0.3368 |
+| lightgbm_optuna | 0.8785 | 0.8636 | 0.3605 |
 
 Selected by validation AUC: **lightgbm_optuna**.
 
-Held-out test AUC: **0.8659**; average precision: **0.3136** (like rate 2.78%).
-Pre-watch ranker (lightgbm_lambdarank): test NDCG@10 **0.4827** vs 0.4205 for the best baseline (logistic_regression); paired bootstrap p = 0.0001.
+Held-out test AUC: **0.8638**; average precision: **0.3027** (like rate 2.78%).
+Pre-watch ranker (lightgbm_lambdarank): test NDCG@10 **0.4832** vs 0.4205 for the best baseline (logistic_regression); paired bootstrap p = 0.0001.
 
 Probabilities are uncalibrated model scores. Interpret accuracy alongside AUC and average precision: likes are rare, so the majority-only accuracy baseline is high. Offline metrics do not establish online recommendation quality; no online CTR or watch-time uplift was measured.
 

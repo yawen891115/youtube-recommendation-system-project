@@ -237,14 +237,14 @@
       "validation": {
         "ndcg@10": 0.3699805147655502,
         "hr@10": 0.592,
-        "mrr": 0.31455970548715373,
-        "auc": 0.7652272727272726
+        "mrr": 0.31456177544902775,
+        "auc": 0.7652845117845117
       },
       "test": {
         "ndcg@10": 0.30769027747171296,
         "hr@10": 0.5106308294052753,
-        "mrr": 0.2606088535061579,
-        "auc": 0.7227890174435155
+        "mrr": 0.26061009831688287,
+        "auc": 0.7228183955693734
       },
       "test_ci": {
         "ndcg@10": {
@@ -258,20 +258,20 @@
           "high": 0.517653695717581
         },
         "mrr": {
-          "mean": 0.2606088535061579,
-          "low": 0.2561767739532995,
-          "high": 0.265125596126602
+          "mean": 0.26061009831688287,
+          "low": 0.25617849543780896,
+          "high": 0.26512607591145004
         },
         "auc": {
-          "mean": 0.7227890174435155,
-          "low": 0.7183777335586332,
-          "high": 0.7276535665551311
+          "mean": 0.7228183955693734,
+          "low": 0.7184195910564881,
+          "high": 0.7276870601512062
         }
       },
       "params": {
         "dimensions": 50
       },
-      "training_seconds": 0.14192155499995351
+      "training_seconds": 0.15482213199993566
     },
     "logistic_regression": {
       "family": "Linear",
@@ -313,64 +313,64 @@
       "params": {
         "C": 1.0
       },
-      "training_seconds": 13.834401849000187
+      "training_seconds": 12.473442625000189
     },
     "lightgbm_lambdarank": {
       "family": "Tree ensemble (learning to rank)",
       "description": "LightGBM LambdaRank on watch-history features and 50-D SVD embeddings",
       "validation": {
-        "ndcg@10": 0.5275703272881208,
-        "hr@10": 0.7831666666666667,
-        "mrr": 0.4582760860101856,
-        "auc": 0.9245193602693603
+        "ndcg@10": 0.5273899304704128,
+        "hr@10": 0.7823333333333333,
+        "mrr": 0.458221801365086,
+        "auc": 0.924520202020202
       },
       "test": {
-        "ndcg@10": 0.48272705160465956,
-        "hr@10": 0.7444589308996089,
-        "mrr": 0.41355346180903513,
-        "auc": 0.9119917457596727
+        "ndcg@10": 0.48317586223558556,
+        "hr@10": 0.7458630027078528,
+        "mrr": 0.41366806909775167,
+        "auc": 0.9126633904991143
       },
       "test_ci": {
         "ndcg@10": {
-          "mean": 0.48272705160465956,
-          "low": 0.47762948798627136,
-          "high": 0.4880348682658729
+          "mean": 0.48317586223558556,
+          "low": 0.4780556345767357,
+          "high": 0.4884130547065918
         },
         "hr@10": {
-          "mean": 0.7444589308996089,
-          "low": 0.7383913348711263,
-          "high": 0.7504274897201885
+          "mean": 0.7458630027078528,
+          "low": 0.7393942433055862,
+          "high": 0.7516309798415405
         },
         "mrr": {
-          "mean": 0.41355346180903513,
-          "low": 0.4086667882388479,
-          "high": 0.41928053830167994
+          "mean": 0.41366806909775167,
+          "low": 0.40869357623754016,
+          "high": 0.41909279864637594
         },
         "auc": {
-          "mean": 0.9119917457596727,
-          "low": 0.9099942484720841,
-          "high": 0.9140578511015277
+          "mean": 0.9126633904991143,
+          "low": 0.9105751945794318,
+          "high": 0.9147462679649774
         }
       },
       "params": {
-        "learning_rate": 0.05407232133324004,
-        "num_leaves": 47,
-        "min_child_samples": 253,
-        "colsample_bytree": 0.3976457024564293,
-        "subsample": 0.6460723242676091,
-        "reg_lambda": 0.029204338471814112,
+        "learning_rate": 0.02073121689351703,
+        "num_leaves": 85,
+        "min_child_samples": 147,
+        "colsample_bytree": 0.993946877542514,
+        "subsample": 0.8538053758949893,
+        "reg_lambda": 0.7882260372776366,
         "subsample_freq": 1,
-        "best_iteration": 280
+        "best_iteration": 668
       },
-      "training_seconds": 871.1955025829998
+      "training_seconds": 2343.732190344
     }
   },
   "final_model": "lightgbm_lambdarank",
   "best_baseline": "logistic_regression",
   "significance_vs_best_baseline": {
-    "mean_difference": 0.06223484894861446,
-    "low": 0.059014468495127606,
-    "high": 0.06555333287484338,
+    "mean_difference": 0.0626836595795404,
+    "low": 0.05925143783037682,
+    "high": 0.0661466314497683,
     "p_value": 0.0001,
     "resamples": 10000,
     "queries": 19942
@@ -378,35 +378,35 @@
   "ablations": {
     "pointwise_binary_objective": {
       "removed_features": 0,
-      "validation_ndcg@10": 0.528068780688941,
-      "test_ndcg@10": 0.48503996955570894,
+      "validation_ndcg@10": 0.527472805356743,
+      "test_ndcg@10": 0.4840854444212036,
       "test_ndcg@10_ci": {
-        "mean": 0.48503996955570894,
-        "low": 0.4802171088659863,
-        "high": 0.49026971119989654
+        "mean": 0.4840854444212036,
+        "low": 0.47911984461778484,
+        "high": 0.48929088480815547
       },
       "difference_vs_final": {
-        "mean_difference": -0.0023129179510493455,
-        "low": -0.004208616808953023,
-        "high": -0.00048054963731356367,
-        "p_value": 0.0144,
+        "mean_difference": -0.0009095821856180544,
+        "low": -0.002832171498234513,
+        "high": 0.001018631929610295,
+        "p_value": 0.361,
         "resamples": 10000,
         "queries": 19942
       }
     },
     "without_user_watch_history": {
       "removed_features": 28,
-      "validation_ndcg@10": 0.4043005951110073,
-      "test_ndcg@10": 0.37992896521680297,
+      "validation_ndcg@10": 0.4061416108958019,
+      "test_ndcg@10": 0.37825418140460576,
       "test_ndcg@10_ci": {
-        "mean": 0.37992896521680297,
-        "low": 0.3750162857466172,
-        "high": 0.38512768728401087
+        "mean": 0.37825418140460576,
+        "low": 0.37327791154376877,
+        "high": 0.38311419848497863
       },
       "difference_vs_final": {
-        "mean_difference": 0.10279808638785667,
-        "low": 0.09847981750077044,
-        "high": 0.1070717106018223,
+        "mean_difference": 0.10492168083097982,
+        "low": 0.10051495138896178,
+        "high": 0.1094274288327187,
         "p_value": 0.0001,
         "resamples": 10000,
         "queries": 19942
@@ -414,17 +414,17 @@
     },
     "without_svd_embeddings": {
       "removed_features": 101,
-      "validation_ndcg@10": 0.5257406486195415,
-      "test_ndcg@10": 0.47756659711132543,
+      "validation_ndcg@10": 0.5253276594678261,
+      "test_ndcg@10": 0.47715931950058654,
       "test_ndcg@10_ci": {
-        "mean": 0.47756659711132543,
-        "low": 0.47243861972053147,
-        "high": 0.482832623371286
+        "mean": 0.47715931950058654,
+        "low": 0.4719451719758328,
+        "high": 0.4823029188075033
       },
       "difference_vs_final": {
-        "mean_difference": 0.005160454493334152,
-        "low": 0.003119186277042416,
-        "high": 0.007206827945504622,
+        "mean_difference": 0.00601654273499901,
+        "low": 0.004379648008954931,
+        "high": 0.007656030453502903,
         "p_value": 0.0001,
         "resamples": 10000,
         "queries": 19942
@@ -441,13 +441,13 @@
       "item_knn": 0.3645551958235259,
       "svd_mf": 0.30769027747171296,
       "logistic_regression": 0.013951389746924633,
-      "lightgbm_lambdarank": 0.4176729343339245
+      "lightgbm_lambdarank": 0.42163566036841277
     },
     "strongest_baseline_on_frozen_test": "item_knn",
     "final_vs_strongest_frozen_baseline": {
-      "mean_difference": 0.053117738510398665,
-      "low": 0.049797536897198146,
-      "high": 0.05650077854235312,
+      "mean_difference": 0.05708046454488685,
+      "low": 0.053672633810371365,
+      "high": 0.06056784216819534,
       "p_value": 0.0001,
       "resamples": 10000,
       "queries": 19942
@@ -456,21 +456,21 @@
   "optuna": {
     "trials": 12,
     "best_params": {
-      "learning_rate": 0.05407232133324004,
-      "num_leaves": 47,
-      "min_child_samples": 253,
-      "colsample_bytree": 0.3976457024564293,
-      "subsample": 0.6460723242676091,
-      "reg_lambda": 0.029204338471814112,
+      "learning_rate": 0.02073121689351703,
+      "num_leaves": 85,
+      "min_child_samples": 147,
+      "colsample_bytree": 0.993946877542514,
+      "subsample": 0.8538053758949893,
+      "reg_lambda": 0.7882260372776366,
       "subsample_freq": 1
     },
-    "best_validation_ndcg@10": 0.5275703272881208,
+    "best_validation_ndcg@10": 0.5273899304704128,
     "trial_log": [
       {
         "trial": 0,
-        "validation_ndcg@10": 0.5271577845020738,
-        "best_iteration": 240,
-        "seconds": 68.9005998560001,
+        "validation_ndcg@10": 0.5259233656861442,
+        "best_iteration": 287,
+        "seconds": 95.07100250700023,
         "learning_rate": 0.047377279007281566,
         "num_leaves": 122,
         "min_child_samples": 298,
@@ -481,9 +481,9 @@
       },
       {
         "trial": 1,
-        "validation_ndcg@10": 0.5244446214169255,
-        "best_iteration": 437,
-        "seconds": 116.55539469399992,
+        "validation_ndcg@10": 0.5248894145070457,
+        "best_iteration": 547,
+        "seconds": 779.2908433490002,
         "learning_rate": 0.022861967752626437,
         "num_leaves": 112,
         "min_child_samples": 249,
@@ -494,9 +494,9 @@
       },
       {
         "trial": 2,
-        "validation_ndcg@10": 0.5229147469762849,
-        "best_iteration": 101,
-        "seconds": 34.52492523899991,
+        "validation_ndcg@10": 0.5216710044299421,
+        "best_iteration": 104,
+        "seconds": 742.1273959139999,
         "learning_rate": 0.1359792484318226,
         "num_leaves": 38,
         "min_child_samples": 89,
@@ -507,9 +507,9 @@
       },
       {
         "trial": 3,
-        "validation_ndcg@10": 0.5275703272881208,
-        "best_iteration": 280,
-        "seconds": 71.72931487799997,
+        "validation_ndcg@10": 0.5240441439376853,
+        "best_iteration": 221,
+        "seconds": 55.769255071999396,
         "learning_rate": 0.05407232133324004,
         "num_leaves": 47,
         "min_child_samples": 253,
@@ -520,9 +520,9 @@
       },
       {
         "trial": 4,
-        "validation_ndcg@10": 0.5239925192466033,
-        "best_iteration": 213,
-        "seconds": 56.533306068,
+        "validation_ndcg@10": 0.5233150345743071,
+        "best_iteration": 212,
+        "seconds": 54.202964698999494,
         "learning_rate": 0.057161021316138726,
         "num_leaves": 103,
         "min_child_samples": 96,
@@ -533,9 +533,9 @@
       },
       {
         "trial": 5,
-        "validation_ndcg@10": 0.5254318574069579,
-        "best_iteration": 199,
-        "seconds": 43.070364616999996,
+        "validation_ndcg@10": 0.526575869125457,
+        "best_iteration": 330,
+        "seconds": 52.444470137999815,
         "learning_rate": 0.0810167556265935,
         "num_leaves": 34,
         "min_child_samples": 44,
@@ -546,9 +546,9 @@
       },
       {
         "trial": 6,
-        "validation_ndcg@10": 0.522774278503696,
-        "best_iteration": 274,
-        "seconds": 55.19461064299958,
+        "validation_ndcg@10": 0.5226252246550213,
+        "best_iteration": 305,
+        "seconds": 61.944675934999395,
         "learning_rate": 0.040331443383617174,
         "num_leaves": 26,
         "min_child_samples": 280,
@@ -559,9 +559,9 @@
       },
       {
         "trial": 7,
-        "validation_ndcg@10": 0.5261983393248971,
-        "best_iteration": 423,
-        "seconds": 113.46640937200027,
+        "validation_ndcg@10": 0.5259754921986973,
+        "best_iteration": 389,
+        "seconds": 115.71077119599977,
         "learning_rate": 0.021648036763001914,
         "num_leaves": 117,
         "min_child_samples": 118,
@@ -572,9 +572,9 @@
       },
       {
         "trial": 8,
-        "validation_ndcg@10": 0.5240109073799702,
-        "best_iteration": 204,
-        "seconds": 47.83292682799993,
+        "validation_ndcg@10": 0.5255826116459785,
+        "best_iteration": 213,
+        "seconds": 41.126832812999965,
         "learning_rate": 0.07042717610935736,
         "num_leaves": 35,
         "min_child_samples": 389,
@@ -585,9 +585,9 @@
       },
       {
         "trial": 9,
-        "validation_ndcg@10": 0.5202102586426723,
-        "best_iteration": 144,
-        "seconds": 74.92913347500007,
+        "validation_ndcg@10": 0.5195161789365826,
+        "best_iteration": 100,
+        "seconds": 35.309107310999934,
         "learning_rate": 0.07923735580813167,
         "num_leaves": 119,
         "min_child_samples": 53,
@@ -598,868 +598,884 @@
       },
       {
         "trial": 10,
-        "validation_ndcg@10": 0.5203236128545461,
-        "best_iteration": 56,
-        "seconds": 28.447154105999743,
-        "learning_rate": 0.17914021598528698,
+        "validation_ndcg@10": 0.5220210264157712,
+        "best_iteration": 96,
+        "seconds": 25.876776521000465,
+        "learning_rate": 0.18373713550661136,
         "num_leaves": 68,
         "min_child_samples": 183,
-        "colsample_bytree": 0.3125733129303738,
-        "subsample": 0.8259332753890892,
+        "colsample_bytree": 0.9544908581124312,
+        "subsample": 0.9883832207856136,
         "subsample_freq": 1,
-        "reg_lambda": 0.8566301930727152
+        "reg_lambda": 0.8778990725650512
       },
       {
         "trial": 11,
-        "validation_ndcg@10": 0.524819126392177,
-        "best_iteration": 323,
-        "seconds": 94.16236251500004,
-        "learning_rate": 0.038584622964119214,
+        "validation_ndcg@10": 0.5273899304704128,
+        "best_iteration": 668,
+        "seconds": 157.3657722449998,
+        "learning_rate": 0.02073121689351703,
         "num_leaves": 85,
-        "min_child_samples": 318,
-        "colsample_bytree": 0.5558292417769721,
-        "subsample": 0.6494332957562885,
+        "min_child_samples": 147,
+        "colsample_bytree": 0.993946877542514,
+        "subsample": 0.8538053758949893,
         "subsample_freq": 1,
-        "reg_lambda": 0.002681949573302741
+        "reg_lambda": 0.7882260372776366
       }
     ]
   },
   "feature_importance": [
     {
       "feature": "cowatch_mean",
-      "gain": 429927.08657073975
+      "gain": 3355704.033075571
     },
     {
       "feature": "video_plays_24h",
-      "gain": 331806.7787666321
-    },
-    {
-      "feature": "video_watch_count",
-      "gain": 156092.66801166534
-    },
-    {
-      "feature": "cowatch_score",
-      "gain": 120751.37410926819
+      "gain": 780971.5953252316
     },
     {
       "feature": "video_recency_days",
-      "gain": 61965.893882751465
+      "gain": 132043.7501218319
     },
     {
       "feature": "user_watch_count",
-      "gain": 33916.93099832535
+      "gain": 87684.38334655762
     },
     {
       "feature": "video_age_days",
-      "gain": 31897.625757694244
-    },
-    {
-      "feature": "video_tenure_days",
-      "gain": 26503.17428445816
+      "gain": 87291.7268230915
     },
     {
       "feature": "user_cat_decayed_share",
-      "gain": 22408.26357269287
+      "gain": 83040.85545158386
     },
     {
       "feature": "interactions_per_day",
-      "gain": 17381.490502357483
+      "gain": 72389.16551065445
     },
     {
-      "feature": "user_tenure_days",
-      "gain": 12433.330840587616
-    },
-    {
-      "feature": "video_popularity",
-      "gain": 12235.879618644714
-    },
-    {
-      "feature": "video_watch_std",
-      "gain": 11780.16771364212
-    },
-    {
-      "feature": "user_session_id",
-      "gain": 8503.867627620697
+      "feature": "video_tenure_days",
+      "gain": 50173.413192272186
     },
     {
       "feature": "user_watch_std",
-      "gain": 8449.324525356293
+      "gain": 33886.18727850914
     },
     {
-      "feature": "video_cold_start",
-      "gain": 7411.602619171143
+      "feature": "cowatch_score",
+      "gain": 30173.344927549362
     },
     {
-      "feature": "video_watch_mean",
-      "gain": 6926.076700687408
+      "feature": "user_tenure_days",
+      "gain": 24604.19808936119
     },
     {
       "feature": "user_cat_watch_count",
-      "gain": 5601.528418540955
+      "gain": 22888.456397533417
     },
     {
-      "feature": "video_emb_0",
-      "gain": 5080.046553134918
-    },
-    {
-      "feature": "user_creator_decayed_share",
-      "gain": 4839.408082008362
-    },
-    {
-      "feature": "user_cold_start",
-      "gain": 4767.878355979919
-    },
-    {
-      "feature": "user_recency_days",
-      "gain": 4412.1423163414
-    },
-    {
-      "feature": "user_creator_watch_count",
-      "gain": 4224.534130096436
+      "feature": "video_watch_count",
+      "gain": 22349.71215057373
     },
     {
       "feature": "duration_sec",
-      "gain": 4068.5994601249695
-    },
-    {
-      "feature": "user_cat_decayed_completion",
-      "gain": 4027.5097422599792
-    },
-    {
-      "feature": "category_tag_39",
-      "gain": 3799.026400089264
+      "gain": 21907.679750680923
     },
     {
       "feature": "category_tag_3",
-      "gain": 3712.677128314972
+      "gain": 20844.21678161621
     },
     {
-      "feature": "video_completion_mean",
-      "gain": 3680.717641353607
+      "feature": "category_tag_39",
+      "gain": 17221.44744682312
     },
     {
       "feature": "user_watch_mean",
-      "gain": 3644.3664717674255
+      "gain": 15528.609616279602
     },
     {
-      "feature": "video_emb_1",
-      "gain": 3527.154769420624
+      "feature": "user_creator_decayed_share",
+      "gain": 14762.040491342545
     },
     {
-      "feature": "user_cat_completion",
-      "gain": 3278.6201062202454
+      "feature": "video_completion_mean",
+      "gain": 13101.88388967514
     },
     {
-      "feature": "user_cat_like_rate",
-      "gain": 2431.1621265411377
+      "feature": "user_creator_watch_count",
+      "gain": 12889.51042509079
     },
     {
-      "feature": "engagement_rate",
-      "gain": 2202.548872947693
+      "feature": "video_watch_std",
+      "gain": 12782.314566373825
     },
     {
-      "feature": "video_long_view_rate",
-      "gain": 2005.8940229415894
+      "feature": "video_watch_mean",
+      "gain": 12678.777814149857
     },
     {
-      "feature": "user_category_diversity",
-      "gain": 1972.5556063652039
-    },
-    {
-      "feature": "user_emb_0",
-      "gain": 1803.2503514289856
+      "feature": "user_cold_start",
+      "gain": 10095.559844970703
     },
     {
       "feature": "user_completion_mean",
-      "gain": 1786.0747656822205
+      "gain": 9834.502519130707
     },
     {
-      "feature": "register_days",
-      "gain": 1771.6607766151428
+      "feature": "video_long_view_rate",
+      "gain": 8723.695901870728
     },
     {
-      "feature": "video_liked_mean",
-      "gain": 1549.866536140442
+      "feature": "user_emb_0",
+      "gain": 8616.21948480606
     },
     {
-      "feature": "category_tag_20",
-      "gain": 1515.394504070282
-    },
-    {
-      "feature": "hour_weekend_interaction",
-      "gain": 1441.8143649101257
+      "feature": "user_recency_days",
+      "gain": 8461.298402309418
     },
     {
       "feature": "video_emb_6",
-      "gain": 1412.0261058807373
+      "gain": 8381.84248828888
     },
     {
-      "feature": "user_long_view_rate",
-      "gain": 1411.6090679168701
+      "feature": "register_days",
+      "gain": 8313.519575119019
     },
     {
-      "feature": "friend_user_num",
-      "gain": 1395.7919073104858
+      "feature": "video_emb_0",
+      "gain": 8013.840019226074
     },
     {
-      "feature": "recency_days",
-      "gain": 1305.1246871948242
+      "feature": "category_tag_20",
+      "gain": 7422.289464473724
     },
     {
       "feature": "follow_user_num",
-      "gain": 1184.4118361473083
+      "gain": 7293.1651265621185
     },
     {
-      "feature": "video_liked_sum",
-      "gain": 1170.8034114837646
+      "feature": "user_long_view_rate",
+      "gain": 7289.016092300415
+    },
+    {
+      "feature": "video_emb_1",
+      "gain": 7095.999360084534
     },
     {
       "feature": "fans_user_num",
-      "gain": 1159.0191736221313
+      "gain": 7064.39510178566
+    },
+    {
+      "feature": "user_category_diversity",
+      "gain": 6900.750781297684
+    },
+    {
+      "feature": "user_cat_like_rate",
+      "gain": 6261.350834846497
+    },
+    {
+      "feature": "friend_user_num",
+      "gain": 6057.234818935394
     },
     {
       "feature": "day_of_week",
-      "gain": 956.3073053359985
+      "gain": 5797.037144899368
     },
     {
-      "feature": "user_emb_6",
-      "gain": 852.9943480491638
+      "feature": "user_cat_completion",
+      "gain": 4874.67910027504
     },
     {
-      "feature": "user_emb_3",
-      "gain": 849.2133111953735
+      "feature": "video_liked_mean",
+      "gain": 4638.188034534454
+    },
+    {
+      "feature": "user_cat_decayed_completion",
+      "gain": 4527.9784569740295
     },
     {
       "feature": "hour_of_day",
-      "gain": 844.7906789779663
-    },
-    {
-      "feature": "user_emb_10",
-      "gain": 825.1636414527893
-    },
-    {
-      "feature": "video_emb_7",
-      "gain": 812.3108749389648
-    },
-    {
-      "feature": "user_emb_16",
-      "gain": 811.685555934906
-    },
-    {
-      "feature": "user_emb_39",
-      "gain": 800.051760673523
-    },
-    {
-      "feature": "video_emb_3",
-      "gain": 799.2067885398865
+      "gain": 3912.0983443260193
     },
     {
       "feature": "video_emb_4",
-      "gain": 760.7457499504089
-    },
-    {
-      "feature": "video_emb_13",
-      "gain": 758.7165575027466
-    },
-    {
-      "feature": "user_emb_23",
-      "gain": 754.5347118377686
-    },
-    {
-      "feature": "video_emb_15",
-      "gain": 739.0737113952637
-    },
-    {
-      "feature": "user_emb_4",
-      "gain": 736.5924563407898
-    },
-    {
-      "feature": "user_emb_1",
-      "gain": 715.4446172714233
-    },
-    {
-      "feature": "user_emb_9",
-      "gain": 699.2272624969482
-    },
-    {
-      "feature": "user_emb_35",
-      "gain": 686.9582281112671
-    },
-    {
-      "feature": "user_emb_49",
-      "gain": 679.6168394088745
+      "gain": 3843.831705093384
     },
     {
       "feature": "user_emb_38",
-      "gain": 679.542227268219
-    },
-    {
-      "feature": "user_emb_13",
-      "gain": 678.146740436554
-    },
-    {
-      "feature": "user_emb_2",
-      "gain": 673.2703018188477
-    },
-    {
-      "feature": "user_emb_36",
-      "gain": 668.0442886352539
-    },
-    {
-      "feature": "category_tag_7",
-      "gain": 656.7602348327637
-    },
-    {
-      "feature": "user_emb_45",
-      "gain": 655.7764897346497
-    },
-    {
-      "feature": "video_emb_2",
-      "gain": 645.0272464752197
-    },
-    {
-      "feature": "video_emb_40",
-      "gain": 640.6327319145203
-    },
-    {
-      "feature": "user_emb_17",
-      "gain": 638.5301818847656
-    },
-    {
-      "feature": "user_emb_25",
-      "gain": 631.1449799537659
-    },
-    {
-      "feature": "user_emb_19",
-      "gain": 628.5421199798584
-    },
-    {
-      "feature": "user_emb_8",
-      "gain": 628.3036575317383
-    },
-    {
-      "feature": "user_emb_26",
-      "gain": 623.582338809967
-    },
-    {
-      "feature": "video_emb_49",
-      "gain": 620.9871978759766
-    },
-    {
-      "feature": "user_emb_20",
-      "gain": 618.2023906707764
-    },
-    {
-      "feature": "user_emb_42",
-      "gain": 608.609091758728
-    },
-    {
-      "feature": "video_emb_11",
-      "gain": 598.7044019699097
-    },
-    {
-      "feature": "video_emb_20",
-      "gain": 596.3944892883301
-    },
-    {
-      "feature": "user_emb_41",
-      "gain": 589.7820196151733
-    },
-    {
-      "feature": "user_emb_30",
-      "gain": 585.1461310386658
-    },
-    {
-      "feature": "user_emb_43",
-      "gain": 583.7973008155823
-    },
-    {
-      "feature": "user_emb_15",
-      "gain": 582.6355924606323
-    },
-    {
-      "feature": "user_emb_27",
-      "gain": 575.6258025169373
-    },
-    {
-      "feature": "user_emb_44",
-      "gain": 571.4162836074829
-    },
-    {
-      "feature": "user_emb_7",
-      "gain": 569.6142630577087
-    },
-    {
-      "feature": "video_emb_27",
-      "gain": 560.0240812301636
-    },
-    {
-      "feature": "user_emb_48",
-      "gain": 559.9061307907104
-    },
-    {
-      "feature": "video_emb_36",
-      "gain": 555.9305553436279
-    },
-    {
-      "feature": "user_emb_29",
-      "gain": 555.2946600914001
-    },
-    {
-      "feature": "user_emb_5",
-      "gain": 551.2602801322937
-    },
-    {
-      "feature": "video_emb_30",
-      "gain": 543.5051093101501
-    },
-    {
-      "feature": "video_emb_29",
-      "gain": 540.9024801254272
-    },
-    {
-      "feature": "user_emb_14",
-      "gain": 539.7146558761597
-    },
-    {
-      "feature": "video_emb_18",
-      "gain": 531.0622577667236
-    },
-    {
-      "feature": "video_emb_10",
-      "gain": 528.0722126960754
-    },
-    {
-      "feature": "video_emb_43",
-      "gain": 527.5121212005615
-    },
-    {
-      "feature": "video_emb_22",
-      "gain": 523.3213768005371
+      "gain": 3374.840835571289
     },
     {
       "feature": "user_session_duration_minutes",
-      "gain": 522.9509224891663
+      "gain": 3173.645438671112
     },
     {
-      "feature": "user_emb_24",
-      "gain": 519.924379825592
+      "feature": "user_emb_6",
+      "gain": 3159.5423035621643
     },
     {
-      "feature": "video_emb_21",
-      "gain": 517.4947309494019
+      "feature": "category_tag_7",
+      "gain": 3130.895483016968
     },
     {
-      "feature": "user_emb_22",
-      "gain": 515.0381712913513
+      "feature": "user_emb_49",
+      "gain": 3096.1469826698303
     },
     {
-      "feature": "user_emb_47",
-      "gain": 507.13212394714355
+      "feature": "user_session_id",
+      "gain": 3059.162285089493
     },
     {
-      "feature": "video_emb_34",
-      "gain": 503.35450887680054
+      "feature": "engagement_rate",
+      "gain": 3028.877651453018
     },
     {
-      "feature": "video_emb_37",
-      "gain": 501.4433455467224
+      "feature": "user_emb_10",
+      "gain": 2976.162355899811
     },
     {
-      "feature": "user_emb_12",
-      "gain": 498.36970806121826
+      "feature": "video_emb_11",
+      "gain": 2975.999279499054
     },
     {
-      "feature": "video_emb_42",
-      "gain": 497.00000524520874
-    },
-    {
-      "feature": "video_emb_44",
-      "gain": 496.47575855255127
-    },
-    {
-      "feature": "user_emb_40",
-      "gain": 492.51014041900635
-    },
-    {
-      "feature": "video_emb_38",
-      "gain": 492.33106231689453
-    },
-    {
-      "feature": "user_emb_33",
-      "gain": 490.5037417411804
-    },
-    {
-      "feature": "video_emb_31",
-      "gain": 486.79138231277466
-    },
-    {
-      "feature": "user_emb_21",
-      "gain": 484.36076736450195
-    },
-    {
-      "feature": "video_emb_41",
-      "gain": 483.6614155769348
+      "feature": "user_emb_7",
+      "gain": 2966.0253138542175
     },
     {
       "feature": "video_emb_12",
-      "gain": 480.2380509376526
+      "gain": 2941.8982648849487
     },
     {
-      "feature": "video_emb_32",
-      "gain": 480.1839346885681
+      "feature": "user_emb_17",
+      "gain": 2912.2493476867676
     },
     {
-      "feature": "category_tag_28",
-      "gain": 478.2908544540405
+      "feature": "user_emb_44",
+      "gain": 2908.1205339431763
     },
     {
-      "feature": "video_emb_47",
-      "gain": 473.40292739868164
+      "feature": "user_emb_22",
+      "gain": 2894.3709654808044
     },
     {
-      "feature": "user_emb_32",
-      "gain": 469.2616138458252
+      "feature": "user_emb_35",
+      "gain": 2858.661075115204
     },
     {
-      "feature": "video_emb_14",
-      "gain": 464.2648310661316
+      "feature": "user_emb_23",
+      "gain": 2851.889654636383
     },
     {
-      "feature": "category_tag_6",
-      "gain": 461.1224398612976
+      "feature": "user_emb_14",
+      "gain": 2714.0179421901703
     },
     {
-      "feature": "video_emb_25",
-      "gain": 457.17393827438354
+      "feature": "user_emb_39",
+      "gain": 2665.524523496628
     },
     {
-      "feature": "video_emb_35",
-      "gain": 457.14249563217163
-    },
-    {
-      "feature": "video_emb_46",
-      "gain": 450.7441906929016
-    },
-    {
-      "feature": "user_emb_11",
-      "gain": 449.7484016418457
-    },
-    {
-      "feature": "video_emb_23",
-      "gain": 442.66215801239014
-    },
-    {
-      "feature": "category_tag_9",
-      "gain": 440.601122379303
-    },
-    {
-      "feature": "video_emb_28",
-      "gain": 437.629207611084
-    },
-    {
-      "feature": "user_emb_28",
-      "gain": 437.6131982803345
-    },
-    {
-      "feature": "user_liked_mean",
-      "gain": 436.13268852233887
-    },
-    {
-      "feature": "video_emb_26",
-      "gain": 436.08112049102783
+      "feature": "user_emb_29",
+      "gain": 2664.0924787521362
     },
     {
       "feature": "user_emb_37",
-      "gain": 426.0163297653198
+      "gain": 2658.518274307251
     },
     {
-      "feature": "user_emb_18",
-      "gain": 419.9769778251648
+      "feature": "user_emb_40",
+      "gain": 2656.929472923279
     },
     {
-      "feature": "video_emb_5",
-      "gain": 415.6364588737488
+      "feature": "user_emb_47",
+      "gain": 2652.7271208763123
     },
     {
-      "feature": "video_emb_24",
-      "gain": 397.25317192077637
+      "feature": "user_emb_3",
+      "gain": 2645.57080245018
     },
     {
-      "feature": "video_emb_16",
-      "gain": 393.9754104614258
+      "feature": "user_emb_26",
+      "gain": 2616.2261102199554
     },
     {
-      "feature": "user_emb_31",
-      "gain": 389.3309693336487
+      "feature": "user_emb_1",
+      "gain": 2562.593493461609
     },
     {
-      "feature": "video_emb_8",
-      "gain": 383.04499101638794
+      "feature": "user_emb_48",
+      "gain": 2497.973870277405
     },
     {
-      "feature": "svd_affinity",
-      "gain": 380.73340940475464
+      "feature": "user_emb_43",
+      "gain": 2490.5928876399994
     },
     {
-      "feature": "video_emb_45",
-      "gain": 379.97523021698
+      "feature": "user_emb_15",
+      "gain": 2482.9095816612244
     },
     {
-      "feature": "video_emb_9",
-      "gain": 374.12773084640503
+      "feature": "user_emb_36",
+      "gain": 2480.8876481056213
     },
     {
-      "feature": "video_emb_17",
-      "gain": 373.13238763809204
-    },
-    {
-      "feature": "upload_type_LongPicture",
-      "gain": 368.05736541748047
-    },
-    {
-      "feature": "is_weekend",
-      "gain": 357.6329984664917
-    },
-    {
-      "feature": "video_emb_19",
-      "gain": 351.33499813079834
-    },
-    {
-      "feature": "user_emb_34",
-      "gain": 339.95878982543945
-    },
-    {
-      "feature": "day_period_afternoon",
-      "gain": 332.47033166885376
+      "feature": "user_emb_30",
+      "gain": 2465.008987426758
     },
     {
       "feature": "user_emb_46",
-      "gain": 327.7843689918518
+      "gain": 2453.639298915863
+    },
+    {
+      "feature": "user_emb_33",
+      "gain": 2448.3071098327637
+    },
+    {
+      "feature": "user_emb_13",
+      "gain": 2439.1184771060944
+    },
+    {
+      "feature": "video_emb_34",
+      "gain": 2436.757975578308
+    },
+    {
+      "feature": "video_emb_22",
+      "gain": 2434.533788204193
+    },
+    {
+      "feature": "video_emb_7",
+      "gain": 2427.7739310264587
+    },
+    {
+      "feature": "user_emb_21",
+      "gain": 2420.949646949768
+    },
+    {
+      "feature": "user_emb_9",
+      "gain": 2409.392070055008
+    },
+    {
+      "feature": "user_emb_42",
+      "gain": 2405.056514263153
+    },
+    {
+      "feature": "user_emb_12",
+      "gain": 2404.9557070732117
+    },
+    {
+      "feature": "user_emb_18",
+      "gain": 2404.0889525413513
+    },
+    {
+      "feature": "user_emb_25",
+      "gain": 2393.3018169403076
+    },
+    {
+      "feature": "user_emb_20",
+      "gain": 2383.6562793254852
+    },
+    {
+      "feature": "video_emb_2",
+      "gain": 2374.2203798294067
+    },
+    {
+      "feature": "user_emb_16",
+      "gain": 2373.8024673461914
+    },
+    {
+      "feature": "video_emb_15",
+      "gain": 2364.2248446941376
+    },
+    {
+      "feature": "user_emb_5",
+      "gain": 2353.3232679367065
+    },
+    {
+      "feature": "video_emb_43",
+      "gain": 2350.8449523448944
+    },
+    {
+      "feature": "user_emb_34",
+      "gain": 2346.0144472122192
+    },
+    {
+      "feature": "user_emb_27",
+      "gain": 2317.9161219596863
+    },
+    {
+      "feature": "user_emb_4",
+      "gain": 2309.352484226227
+    },
+    {
+      "feature": "video_emb_10",
+      "gain": 2276.098054409027
+    },
+    {
+      "feature": "video_liked_sum",
+      "gain": 2269.8476536273956
+    },
+    {
+      "feature": "user_emb_28",
+      "gain": 2259.683227777481
+    },
+    {
+      "feature": "user_emb_24",
+      "gain": 2225.810788869858
+    },
+    {
+      "feature": "user_emb_8",
+      "gain": 2216.554971218109
+    },
+    {
+      "feature": "video_emb_31",
+      "gain": 2212.9714760780334
+    },
+    {
+      "feature": "user_emb_45",
+      "gain": 2205.268124818802
+    },
+    {
+      "feature": "category_tag_28",
+      "gain": 2201.454554080963
+    },
+    {
+      "feature": "video_emb_18",
+      "gain": 2186.3375306129456
+    },
+    {
+      "feature": "user_emb_2",
+      "gain": 2170.489887714386
+    },
+    {
+      "feature": "user_emb_11",
+      "gain": 2170.428367614746
+    },
+    {
+      "feature": "video_emb_3",
+      "gain": 2154.2871747016907
+    },
+    {
+      "feature": "user_emb_19",
+      "gain": 2137.947637796402
+    },
+    {
+      "feature": "video_emb_24",
+      "gain": 2135.261360645294
+    },
+    {
+      "feature": "video_emb_44",
+      "gain": 2121.5535259246826
+    },
+    {
+      "feature": "user_emb_31",
+      "gain": 2100.431161403656
+    },
+    {
+      "feature": "user_emb_41",
+      "gain": 2083.6841559410095
+    },
+    {
+      "feature": "user_emb_32",
+      "gain": 2047.912621498108
+    },
+    {
+      "feature": "category_tag_9",
+      "gain": 2006.9761509895325
+    },
+    {
+      "feature": "video_emb_8",
+      "gain": 1995.1361846923828
+    },
+    {
+      "feature": "category_tag_6",
+      "gain": 1992.195979833603
+    },
+    {
+      "feature": "video_emb_41",
+      "gain": 1961.7417359352112
+    },
+    {
+      "feature": "video_emb_14",
+      "gain": 1908.5014052391052
+    },
+    {
+      "feature": "hour_weekend_interaction",
+      "gain": 1893.8392872810364
+    },
+    {
+      "feature": "video_emb_13",
+      "gain": 1843.8726544380188
+    },
+    {
+      "feature": "user_liked_mean",
+      "gain": 1819.6159563064575
+    },
+    {
+      "feature": "video_emb_42",
+      "gain": 1740.4428029060364
+    },
+    {
+      "feature": "video_emb_38",
+      "gain": 1711.3348927497864
+    },
+    {
+      "feature": "video_emb_32",
+      "gain": 1689.854437828064
+    },
+    {
+      "feature": "video_emb_25",
+      "gain": 1681.953284740448
+    },
+    {
+      "feature": "video_emb_21",
+      "gain": 1681.4076397418976
+    },
+    {
+      "feature": "video_emb_27",
+      "gain": 1638.6557245254517
+    },
+    {
+      "feature": "video_emb_29",
+      "gain": 1629.091856956482
+    },
+    {
+      "feature": "video_emb_45",
+      "gain": 1615.789219379425
+    },
+    {
+      "feature": "video_emb_28",
+      "gain": 1602.4480533599854
+    },
+    {
+      "feature": "svd_affinity",
+      "gain": 1586.0473461151123
+    },
+    {
+      "feature": "video_emb_20",
+      "gain": 1579.5419206619263
+    },
+    {
+      "feature": "video_emb_47",
+      "gain": 1559.1854004859924
     },
     {
       "feature": "video_emb_48",
-      "gain": 321.31211280822754
+      "gain": 1535.6851930618286
     },
     {
-      "feature": "category_tag_29",
-      "gain": 320.3224425315857
+      "feature": "video_emb_49",
+      "gain": 1532.867075920105
     },
     {
-      "feature": "category_tag_15",
-      "gain": 299.25248289108276
-    },
-    {
-      "feature": "category_tag_22",
-      "gain": 283.6660919189453
-    },
-    {
-      "feature": "video_emb_33",
-      "gain": 281.60489797592163
-    },
-    {
-      "feature": "category_tag_18",
-      "gain": 269.85527896881104
-    },
-    {
-      "feature": "category_tag_19",
-      "gain": 251.82990026474
-    },
-    {
-      "feature": "upload_type_Web",
-      "gain": 251.42517042160034
+      "feature": "video_emb_40",
+      "gain": 1531.4446811676025
     },
     {
       "feature": "video_emb_39",
-      "gain": 216.49732303619385
+      "gain": 1518.8890371322632
     },
     {
-      "feature": "user_liked_sum",
-      "gain": 197.25883674621582
+      "feature": "video_emb_46",
+      "gain": 1508.8818318843842
     },
     {
-      "feature": "day_period_evening",
-      "gain": 194.30716037750244
+      "feature": "video_emb_37",
+      "gain": 1499.7869009971619
     },
     {
-      "feature": "user_active_degree_full_active",
-      "gain": 191.58930778503418
+      "feature": "video_emb_30",
+      "gain": 1371.385142326355
+    },
+    {
+      "feature": "video_emb_9",
+      "gain": 1357.9696626663208
+    },
+    {
+      "feature": "video_emb_26",
+      "gain": 1340.589373588562
+    },
+    {
+      "feature": "category_tag_22",
+      "gain": 1320.268051147461
+    },
+    {
+      "feature": "video_emb_16",
+      "gain": 1292.751284122467
+    },
+    {
+      "feature": "video_emb_33",
+      "gain": 1261.1712589263916
+    },
+    {
+      "feature": "video_emb_35",
+      "gain": 1251.8513069152832
+    },
+    {
+      "feature": "video_emb_36",
+      "gain": 1193.8937602043152
+    },
+    {
+      "feature": "video_cold_start",
+      "gain": 1157.9393210411072
+    },
+    {
+      "feature": "video_emb_5",
+      "gain": 1128.0587134361267
+    },
+    {
+      "feature": "video_emb_17",
+      "gain": 1099.2270827293396
+    },
+    {
+      "feature": "video_emb_19",
+      "gain": 1068.811602115631
     },
     {
       "feature": "upload_type_Kmovie",
-      "gain": 181.89989185333252
+      "gain": 1031.0835127830505
+    },
+    {
+      "feature": "video_emb_23",
+      "gain": 998.5594596862793
+    },
+    {
+      "feature": "category_tag_15",
+      "gain": 926.3145785331726
+    },
+    {
+      "feature": "upload_type_LongPicture",
+      "gain": 915.0668525695801
+    },
+    {
+      "feature": "upload_type_Web",
+      "gain": 911.0821814537048
     },
     {
       "feature": "upload_type_LongImport",
-      "gain": 181.554358959198
+      "gain": 902.8991484642029
     },
     {
-      "feature": "user_session_length",
-      "gain": 181.06992769241333
-    },
-    {
-      "feature": "category_tag_unknown",
-      "gain": 160.12968158721924
-    },
-    {
-      "feature": "category_tag_30",
-      "gain": 147.670419216156
-    },
-    {
-      "feature": "category_tag_12",
-      "gain": 137.699049949646
-    },
-    {
-      "feature": "category_tag_2",
-      "gain": 137.10262060165405
-    },
-    {
-      "feature": "video_shared_mean",
-      "gain": 135.5638303756714
-    },
-    {
-      "feature": "category_tag_37",
-      "gain": 129.08502101898193
-    },
-    {
-      "feature": "upload_type_ShortImport",
-      "gain": 124.29012870788574
-    },
-    {
-      "feature": "category_tag_35",
-      "gain": 119.76675033569336
-    },
-    {
-      "feature": "category_tag_17",
-      "gain": 119.20686054229736
-    },
-    {
-      "feature": "video_type_NORMAL",
-      "gain": 113.47750949859619
-    },
-    {
-      "feature": "day_period_morning",
-      "gain": 107.69961929321289
-    },
-    {
-      "feature": "category_tag_26",
-      "gain": 106.08641147613525
-    },
-    {
-      "feature": "category_tag_13",
-      "gain": 103.38792085647583
-    },
-    {
-      "feature": "category_tag_42",
-      "gain": 101.85269165039062
-    },
-    {
-      "feature": "category_tag_1",
-      "gain": 99.08893013000488
-    },
-    {
-      "feature": "category_tag_11",
-      "gain": 96.37410068511963
-    },
-    {
-      "feature": "category_tag_10",
-      "gain": 91.4732494354248
-    },
-    {
-      "feature": "upload_type_PictureSet",
-      "gain": 91.3311996459961
-    },
-    {
-      "feature": "is_video_author",
-      "gain": 87.88478994369507
+      "feature": "category_tag_19",
+      "gain": 879.7799963951111
     },
     {
       "feature": "category_tag_4",
-      "gain": 84.95762062072754
+      "gain": 810.791985988617
+    },
+    {
+      "feature": "category_tag_17",
+      "gain": 804.9360775947571
+    },
+    {
+      "feature": "user_active_degree_full_active",
+      "gain": 778.4081597328186
+    },
+    {
+      "feature": "category_tag_18",
+      "gain": 776.574028968811
+    },
+    {
+      "feature": "category_tag_2",
+      "gain": 755.4919674396515
     },
     {
       "feature": "video_type_AD",
-      "gain": 78.21900081634521
+      "gain": 724.0136098861694
     },
     {
-      "feature": "upload_type_UNKNOWN",
-      "gain": 69.19271039962769
+      "feature": "user_session_length",
+      "gain": 631.372968673706
     },
     {
-      "feature": "user_active_degree_high_active",
-      "gain": 64.01543951034546
+      "feature": "category_tag_29",
+      "gain": 583.3232197761536
     },
     {
-      "feature": "user_active_degree_middle_active",
-      "gain": 61.82149887084961
+      "feature": "category_tag_12",
+      "gain": 572.233537197113
     },
     {
-      "feature": "user_recent_engagement",
-      "gain": 59.330849170684814
-    },
-    {
-      "feature": "upload_type_ShareFromOtherApp",
-      "gain": 55.21773958206177
+      "feature": "category_tag_30",
+      "gain": 520.52871966362
     },
     {
       "feature": "is_live_streamer",
-      "gain": 49.51895999908447
+      "gain": 510.1233563423157
     },
     {
-      "feature": "category_tag_36",
-      "gain": 40.75504016876221
+      "feature": "category_tag_10",
+      "gain": 451.7901620864868
     },
     {
-      "feature": "category_tag_8",
-      "gain": 36.494858741760254
+      "feature": "user_liked_sum",
+      "gain": 419.35943126678467
     },
     {
-      "feature": "category_tag_14",
-      "gain": 34.54220008850098
+      "feature": "day_period_afternoon",
+      "gain": 409.2756886482239
     },
     {
-      "feature": "upload_type_ShortCamera",
-      "gain": 34.00721979141235
+      "feature": "category_tag_26",
+      "gain": 366.70804929733276
     },
     {
-      "feature": "category_tag_62",
-      "gain": 31.185490608215332
+      "feature": "category_tag_42",
+      "gain": 366.0591778755188
     },
     {
-      "feature": "category_tag_34",
-      "gain": 24.947699546813965
+      "feature": "upload_type_UNKNOWN",
+      "gain": 352.0884699821472
     },
     {
-      "feature": "category_tag_16",
-      "gain": 23.624279975891113
+      "feature": "upload_type_PictureSet",
+      "gain": 347.02764654159546
     },
     {
-      "feature": "upload_type_LongCamera",
-      "gain": 22.08180046081543
+      "feature": "is_video_author",
+      "gain": 344.9790906906128
     },
     {
-      "feature": "user_shared_mean",
-      "gain": 21.408080101013184
-    },
-    {
-      "feature": "day_period_night",
-      "gain": 18.291500091552734
+      "feature": "category_tag_37",
+      "gain": 332.15459156036377
     },
     {
       "feature": "category_tag_27",
-      "gain": 18.220600128173828
+      "gain": 325.9836401939392
     },
     {
-      "feature": "category_tag_25",
-      "gain": 16.443970203399658
+      "feature": "day_period_morning",
+      "gain": 315.76730155944824
     },
     {
-      "feature": "video_shared_sum",
-      "gain": 15.826399803161621
+      "feature": "category_tag_35",
+      "gain": 313.6645905971527
+    },
+    {
+      "feature": "video_shared_mean",
+      "gain": 306.2707591056824
+    },
+    {
+      "feature": "category_tag_unknown",
+      "gain": 301.26297092437744
+    },
+    {
+      "feature": "upload_type_ShortImport",
+      "gain": 295.26135420799255
+    },
+    {
+      "feature": "user_recent_engagement",
+      "gain": 265.4317111968994
     },
     {
       "feature": "category_tag_5",
-      "gain": 8.903889656066895
+      "gain": 252.28205919265747
+    },
+    {
+      "feature": "user_active_degree_middle_active",
+      "gain": 240.95110034942627
+    },
+    {
+      "feature": "category_tag_13",
+      "gain": 237.79629015922546
+    },
+    {
+      "feature": "category_tag_11",
+      "gain": 228.94588804244995
+    },
+    {
+      "feature": "category_tag_8",
+      "gain": 216.32091093063354
+    },
+    {
+      "feature": "category_tag_62",
+      "gain": 208.7299609184265
+    },
+    {
+      "feature": "user_active_degree_high_active",
+      "gain": 206.1768708229065
+    },
+    {
+      "feature": "category_tag_36",
+      "gain": 159.85546016693115
+    },
+    {
+      "feature": "category_tag_14",
+      "gain": 156.31178045272827
+    },
+    {
+      "feature": "recency_days",
+      "gain": 138.25830030441284
+    },
+    {
+      "feature": "user_shared_mean",
+      "gain": 132.5546793937683
+    },
+    {
+      "feature": "video_type_NORMAL",
+      "gain": 124.10071039199829
+    },
+    {
+      "feature": "category_tag_25",
+      "gain": 116.8005199432373
+    },
+    {
+      "feature": "category_tag_1",
+      "gain": 108.74359083175659
+    },
+    {
+      "feature": "category_tag_21",
+      "gain": 86.30543041229248
+    },
+    {
+      "feature": "upload_type_ShareFromOtherApp",
+      "gain": 68.84467124938965
+    },
+    {
+      "feature": "upload_type_LongCamera",
+      "gain": 63.04431915283203
+    },
+    {
+      "feature": "user_active_degree_2_14_day_new",
+      "gain": 60.143718242645264
+    },
+    {
+      "feature": "category_tag_34",
+      "gain": 59.333528995513916
+    },
+    {
+      "feature": "upload_type_ShortCamera",
+      "gain": 50.96108102798462
+    },
+    {
+      "feature": "category_tag_38",
+      "gain": 43.81521987915039
+    },
+    {
+      "feature": "video_popularity",
+      "gain": 35.253180503845215
+    },
+    {
+      "feature": "day_period_night",
+      "gain": 27.231980323791504
+    },
+    {
+      "feature": "category_tag_16",
+      "gain": 26.656439304351807
+    },
+    {
+      "feature": "category_tag_24",
+      "gain": 22.190189838409424
+    },
+    {
+      "feature": "category_tag_67",
+      "gain": 11.603140354156494
+    },
+    {
+      "feature": "video_shared_sum",
+      "gain": 8.28003978729248
+    },
+    {
+      "feature": "is_weekend",
+      "gain": 0.0
     },
     {
       "feature": "month",
@@ -1482,10 +1498,6 @@
       "gain": 0.0
     },
     {
-      "feature": "user_active_degree_2_14_day_new",
-      "gain": 0.0
-    },
-    {
       "feature": "user_active_degree_30day_retention",
       "gain": 0.0
     },
@@ -1498,19 +1510,7 @@
       "gain": 0.0
     },
     {
-      "feature": "category_tag_21",
-      "gain": 0.0
-    },
-    {
       "feature": "category_tag_23",
-      "gain": 0.0
-    },
-    {
-      "feature": "category_tag_24",
-      "gain": 0.0
-    },
-    {
-      "feature": "category_tag_38",
       "gain": 0.0
     },
     {
@@ -1523,10 +1523,6 @@
     },
     {
       "feature": "category_tag_65",
-      "gain": 0.0
-    },
-    {
-      "feature": "category_tag_67",
       "gain": 0.0
     },
     {
@@ -1564,41 +1560,45 @@
     {
       "feature": "video_type_unknown",
       "gain": 0.0
+    },
+    {
+      "feature": "day_period_evening",
+      "gain": 0.0
     }
   ],
   "feature_group_importance": [
     {
-      "group": "Video history & popularity",
-      "share": 0.4308936804875615
+      "group": "Co-watch history",
+      "share": 0.6347641683866252
     },
     {
-      "group": "Co-watch history",
-      "share": 0.3793607393076175
+      "group": "Video history & popularity",
+      "share": 0.19577349588087783
     },
     {
       "group": "User watch history",
-      "share": 0.06985611709772002
+      "share": 0.053676273212711324
     },
     {
       "group": "SVD embeddings",
-      "share": 0.04485147358838311
+      "share": 0.04555506943660303
     },
     {
       "group": "Video metadata",
-      "share": 0.035750156549989975
+      "share": 0.03414800798002343
     },
     {
       "group": "Category & creator watch history",
-      "share": 0.032247975482538396
+      "share": 0.027979541474778415
     },
     {
       "group": "User profile",
-      "share": 0.004109762261387486
+      "share": 0.005787154833683514
     },
     {
       "group": "Request context",
-      "share": 0.002930095224802022
+      "share": 0.0023162887946972595
     }
   ],
-  "seconds": 1450.586701873
+  "seconds": 3677.510617468
 }

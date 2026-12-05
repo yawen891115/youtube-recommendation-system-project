@@ -6,5 +6,4 @@ __pycache__
 *.pyc
 .env
 mlruns
-data/processed_interactions.csv
 data/raw

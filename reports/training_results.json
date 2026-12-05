@@ -63,69 +63,69 @@
   "features": 239,
   "validation_models": {
     "logistic_regression": {
-      "auc": 0.8585694426192275,
-      "average_precision": 0.3411788659482494,
+      "auc": 0.8585702439339333,
+      "average_precision": 0.3411810222958248,
       "accuracy": 0.8986875,
       "precision": 0.20248166948674562,
       "recall": 0.6342756183745583,
       "f1": 0.3069687900812313,
-      "brier_score": 0.0807065584002999,
-      "training_seconds": 1.910009442000046
+      "brier_score": 0.08070843651477187,
+      "training_seconds": 2.4947520119999353
     },
     "random_forest": {
-      "auc": 0.8548441305529393,
-      "average_precision": 0.29596858864985726,
-      "accuracy": 0.9349375,
-      "precision": 0.2753074739829707,
-      "recall": 0.5141342756183745,
-      "f1": 0.3585951940850277,
-      "brier_score": 0.05815672992394175,
-      "training_seconds": 12.578879189999952
+      "auc": 0.859036723566116,
+      "average_precision": 0.3081991575790545,
+      "accuracy": 0.9385625,
+      "precision": 0.2904522613065327,
+      "recall": 0.5106007067137809,
+      "f1": 0.370275464445868,
+      "brier_score": 0.056301723896041725,
+      "training_seconds": 9.33919604499988
     },
     "gradient_boosting": {
-      "auc": 0.8685592041067608,
-      "average_precision": 0.3622575997379568,
+      "auc": 0.8685573725302909,
+      "average_precision": 0.36218575058950464,
       "accuracy": 0.967125,
       "precision": 0.6886792452830188,
       "recall": 0.12897526501766785,
       "f1": 0.21726190476190477,
-      "brier_score": 0.027293951675788897,
-      "training_seconds": 4.460209782999755
+      "brier_score": 0.027295451439824092,
+      "training_seconds": 3.6432640600000923
     },
     "lightgbm": {
-      "auc": 0.8732414576418177,
-      "average_precision": 0.34624707497227847,
-      "accuracy": 0.877375,
-      "precision": 0.18156934306569342,
-      "recall": 0.7031802120141343,
-      "f1": 0.2886149383611313,
-      "brier_score": 0.09182471343722093,
-      "training_seconds": 3.0218085459996473
+      "auc": 0.8736323275078518,
+      "average_precision": 0.33675924809691926,
+      "accuracy": 0.8776875,
+      "precision": 0.18256503879507074,
+      "recall": 0.7067137809187279,
+      "f1": 0.29017047515415306,
+      "brier_score": 0.09232493519896137,
+      "training_seconds": 2.24629106600014
     },
     "lightgbm_optuna": {
-      "auc": 0.8783965440899376,
-      "average_precision": 0.37194794169590123,
-      "accuracy": 0.8704375,
-      "precision": 0.17591397849462365,
-      "recall": 0.7226148409893993,
-      "f1": 0.28294707713593914,
-      "brier_score": 0.09595245051963397
+      "auc": 0.8784884663340218,
+      "average_precision": 0.36054626370378406,
+      "accuracy": 0.8635625,
+      "precision": 0.16932515337423312,
+      "recall": 0.7314487632508834,
+      "f1": 0.2749916971105945,
+      "brier_score": 0.10068837774350667
     }
   },
   "selected_model": "lightgbm_optuna",
   "test": {
-    "auc": 0.8659306971209703,
-    "average_precision": 0.3135552804157804,
-    "accuracy": 0.8887,
-    "precision": 0.15467328370554176,
-    "recall": 0.6726618705035972,
-    "f1": 0.25151311365164764,
-    "brier_score": 0.08626017003458758
+    "auc": 0.8638314199494139,
+    "average_precision": 0.30272885575108965,
+    "accuracy": 0.8789,
+    "precision": 0.14416475972540047,
+    "recall": 0.6798561151079137,
+    "f1": 0.23788546255506607,
+    "brier_score": 0.09349349227091787
   },
   "ranking_test": {
     "model": "lightgbm_lambdarank",
-    "ndcg@10": 0.48272705160465956,
-    "hr@10": 0.7444589308996089,
+    "ndcg@10": 0.48317586223558556,
+    "hr@10": 0.7458630027078528,
     "best_baseline": "logistic_regression",
     "best_baseline_ndcg@10": 0.42049220265604514,
     "paired_bootstrap_p_value": 0.0001
@@ -138,7 +138,7 @@
       "feature_fraction": 0.7727780074568463,
       "min_child_samples": 43
     },
-    "best_validation_auc": 0.8783965440899376
+    "best_validation_auc": 0.8784884663340218
   },
   "data_sha256": {
     "users.csv": "76752aec006122edfdf3858eccd08ab9d7ae6c4d1f798043ab39384ade040abf",

@@ -21,19 +21,19 @@ jobs:
       - run: pytest -q
       - run: python -m src.data_validation
       - name: Verify published artifact integrity
-        run: python -c 'from src.inference import RecommendationService; print(RecommendationService().version)'
+        run: python -c "from src.inference import RecommendationService; print(RecommendationService().version)"
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Build and start the complete service stack
-        run: docker compose up --build -d --wait --wait-timeout 240
+        run: docker compose -f deploy/docker-compose.yml up --build -d --wait --wait-timeout 240
       - name: Exercise API, Redis, Streamlit, MLflow and Prometheus
         run: python scripts/smoke_test.py --stack
       - name: Container logs
         if: always()
-        run: docker compose logs --no-color --tail=80
+        run: docker compose -f deploy/docker-compose.yml logs --no-color --tail=80
       - name: Stop services
         if: always()
-        run: docker compose down -v
+        run: docker compose -f deploy/docker-compose.yml down -v

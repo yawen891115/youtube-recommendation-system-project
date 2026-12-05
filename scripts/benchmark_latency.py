@@ -29,7 +29,6 @@ import httpx
 import numpy as np
 import pandas as pd
 
-CATEGORIES = ["Comedy", "Education", "Fashion", "Food", "Gaming", "Music", "Sports", "Travel"]
 BUCKET = re.compile(
     r'recommendation_http_duration_seconds_bucket\{le="([^"]+)",route="([^"]+)"\} ([0-9.e+]+)'
 )
@@ -119,6 +118,46 @@ def build_requests(users, count, start, seed, cold_start_share):
     return bodies
 
 
+def build_predict_requests(users, videos, count, when, seed):
+    rng = np.random.default_rng(seed)
+    return [
+        {
+            "user_id": str(user),
+            "video_id": str(video),
+            "watch_time": float(rng.uniform(1, 60)),
+            "timestamp": when.isoformat(),
+        }
+        for user, video in zip(rng.choice(users, count), rng.choice(videos, count))
+    ]
+
+
+def write_reports(report, args):
+    """Write latency.json and the Markdown table next to it."""
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "latency.json").write_text(json.dumps(report, indent=2) + "\n")
+    lines = [
+        "# Latency benchmark",
+        "",
+        f"Measured {report['measured_at']} against `{args.api}` ({args.label}); cache backend "
+        f"`{report['cache_backend']}`. Closed-loop clients; {args.requests} requests per phase; "
+        f"{args.cold_start_share:.0%} of /recommend requests are new (cold-start) users. "
+        "Client-side latency includes HTTP and JSON; server p95 comes from the API's Prometheus "
+        "histogram over the same interval (bucket-interpolated).",
+        "",
+        "| Phase | Concurrency | p50 ms | p95 ms | p99 ms | Throughput req/s | Cache hits | Errors | Server p95 ms |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for row in report["results"]:
+        lines.append(
+            f"| {row['phase']} | {row['concurrency']} | {row['p50_ms']:.1f} | {row['p95_ms']:.1f} | "
+            f"{row['p99_ms']:.1f} | {row['throughput_rps']:.0f} | {row['cache_hit_rate']:.0%} | "
+            f"{row['error_rate']:.1%} | {row['server_p95_ms'] or 0:.1f} |"
+        )
+    lines.append("")
+    (output / "latency.md").write_text("\n".join(lines))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--api", default="http://127.0.0.1:8000")
@@ -149,18 +188,7 @@ def main():
         bodies = build_requests(users, args.requests, when, offset, args.cold_start_share)
         cold = run_phase(args.api, "/recommend", bodies, concurrency)
         warm = run_phase(args.api, "/recommend", bodies, concurrency)
-        rng = np.random.default_rng(100 + offset)
-        predict = [
-            {
-                "user_id": str(user),
-                "video_id": str(video),
-                "watch_time": float(rng.uniform(1, 60)),
-                "timestamp": when.isoformat(),
-            }
-            for user, video in zip(
-                rng.choice(users, args.requests), rng.choice(videos, args.requests)
-            )
-        ]
+        predict = build_predict_requests(users, videos, args.requests, when, 100 + offset)
         scored = run_phase(args.api, "/predict", predict, concurrency)
         for phase, row in [
             ("recommend_cache_miss", cold),
@@ -187,29 +215,7 @@ def main():
         "host": {"machine": platform.machine(), "python": platform.python_version()},
         "results": results,
     }
-    output = Path(args.output)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "latency.json").write_text(json.dumps(report, indent=2) + "\n")
-    lines = [
-        "# Latency benchmark",
-        "",
-        f"Measured {report['measured_at']} against `{args.api}` ({args.label}); cache backend "
-        f"`{report['cache_backend']}`. Closed-loop clients; {args.requests} requests per phase; "
-        f"{args.cold_start_share:.0%} of /recommend requests are new (cold-start) users. "
-        "Client-side latency includes HTTP and JSON; server p95 comes from the API's Prometheus "
-        "histogram over the same interval (bucket-interpolated).",
-        "",
-        "| Phase | Concurrency | p50 ms | p95 ms | p99 ms | Throughput req/s | Cache hits | Errors | Server p95 ms |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
-    for row in results:
-        lines.append(
-            f"| {row['phase']} | {row['concurrency']} | {row['p50_ms']:.1f} | {row['p95_ms']:.1f} | "
-            f"{row['p99_ms']:.1f} | {row['throughput_rps']:.0f} | {row['cache_hit_rate']:.0%} | "
-            f"{row['error_rate']:.1%} | {row['server_p95_ms'] or 0:.1f} |"
-        )
-    lines.append("")
-    (output / "latency.md").write_text("\n".join(lines))
+    write_reports(report, args)
 
 
 if __name__ == "__main__":

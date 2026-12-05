@@ -17,6 +17,8 @@ from .ranking import score_model
 
 CANDIDATE_LIMIT = 300
 TOP_CATEGORIES = 3
+# How the like classifier's high/medium/low label is derived; it is not a calibrated probability.
+CONFIDENCE_BASIS = "heuristic: distance of the score from 0.5, uncalibrated"
 
 
 class RecommendationService:
@@ -75,23 +77,22 @@ class RecommendationService:
         n, start = engineer.user_index.lookup(code, np.array([when_ns]))
         return engineer.user_index.kept["video"][start[0] : start[0] + n[0]]
 
-    def recommend(self, user_id, top_k, timestamp):
-        when = pd.Timestamp(timestamp)
-        when = when.tz_localize("UTC") if when.tzinfo is None else when.tz_convert("UTC")
-        if when < self.engineer.training_cutoff:
-            raise ValueError("Recommendation time must be at or after the model training cutoff")
-        engineer = self.engineer
-        played = self.history(user_id, when.value)
-        eligible = engineer.video_upload <= when.value
+    def unseen_pool(self, user_id, when_ns):
+        """Codes of videos already uploaded at ``when_ns`` that the user has never played."""
+        eligible = self.engineer.video_upload <= when_ns
         seen = self.seen_codes.get(user_id)
         if seen is not None:
             eligible[seen[seen >= 0]] = False
-        pool = np.flatnonzero(eligible)
-        user = {"history_events": int(len(played)), "top_categories": []}
-        if not len(pool):
-            return {"user": user, "candidates": 0, "recommendations": []}
-        # Retrieval: the user's most-played categories first, then popularity.
+        return np.flatnonzero(eligible)
+
+    def retrieve(self, pool, played):
+        """Up to ``candidate_limit`` videos: the user's top categories first, then popularity.
+
+        Returns (candidate codes, names of the user's top categories).
+        """
+        engineer = self.engineer
         boost = np.zeros(len(engineer.categories))
+        favourite = np.empty(0, dtype=np.int64)
         if len(played):
             counts = np.bincount(
                 engineer.video_category[played], minlength=len(engineer.categories)
@@ -99,11 +100,14 @@ class RecommendationService:
             favourite = np.argsort(-counts, kind="stable")[:TOP_CATEGORIES]
             favourite = favourite[counts[favourite] > 0]
             boost[favourite] = 10.0
-            user["top_categories"] = [engineer.categories[code] for code in favourite]
         retrieval = self.log_popularity[pool] + boost[engineer.video_category[pool]]
         keep = min(self.candidate_limit, len(pool))
         top = np.argpartition(-retrieval, keep - 1)[:keep]
         candidates = pool[top[np.argsort(-retrieval[top], kind="stable")]]
+        return candidates, [engineer.categories[code] for code in favourite]
+
+    def rank(self, user_id, candidates, when):
+        """LambdaRank scores of ``candidates`` for a request at ``when`` (pre-watch features)."""
         requests = pd.DataFrame(
             {
                 "user_id": user_id,
@@ -112,21 +116,37 @@ class RecommendationService:
                 "timestamp": pd.to_datetime(np.full(len(candidates), when.value), utc=True),
             }
         )
-        features = engineer.transform(requests)[self.ranking_columns]
-        scores = score_model(self.ranker, features)
+        features = self.engineer.transform(requests)[self.ranking_columns]
+        return score_model(self.ranker, features)
+
+    def describe(self, codes, scores):
+        engineer = self.engineer
+        return [
+            {
+                "video_id": str(self.video_ids[code]),
+                "category": engineer.categories[engineer.video_category[code]],
+                "creator_id": int(engineer.videos.creator_id.iloc[code]),
+                "duration_sec": float(engineer.video_duration[code]),
+                "score": float(score),
+            }
+            for code, score in zip(codes, scores)
+        ]
+
+    def recommend(self, user_id, top_k, timestamp):
+        when = pd.Timestamp(timestamp)
+        when = when.tz_localize("UTC") if when.tzinfo is None else when.tz_convert("UTC")
+        if when < self.engineer.training_cutoff:
+            raise ValueError("Recommendation time must be at or after the model training cutoff")
+        played = self.history(user_id, when.value)
+        pool = self.unseen_pool(user_id, when.value)
+        user = {"history_events": int(len(played)), "top_categories": []}
+        if not len(pool):
+            return {"user": user, "candidates": 0, "recommendations": []}
+        candidates, user["top_categories"] = self.retrieve(pool, played)
+        scores = self.rank(user_id, candidates, when)
         best = np.argsort(-scores, kind="stable")[:top_k]
-        chosen = candidates[best]
         return {
             "user": user,
             "candidates": int(len(candidates)),
-            "recommendations": [
-                {
-                    "video_id": str(self.video_ids[code]),
-                    "category": engineer.categories[engineer.video_category[code]],
-                    "creator_id": int(engineer.videos.creator_id.iloc[code]),
-                    "duration_sec": float(engineer.video_duration[code]),
-                    "score": float(scores[index]),
-                }
-                for index, code in zip(best, chosen)
-            ],
+            "recommendations": self.describe(candidates[best], scores[best]),
         }

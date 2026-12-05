@@ -8,6 +8,7 @@ for the protocol.
 
 import logging
 import time
+from dataclasses import dataclass
 
 import lightgbm as lgb
 import mlflow
@@ -41,7 +42,7 @@ from .ranking import (
 )
 
 logger = logging.getLogger(__name__)
-EXPERIMENT = "youtube-shorts-ranking"
+EXPERIMENT = "ranking-benchmark"
 FINAL_MODEL = "lightgbm_lambdarank"
 VALIDATION_QUERIES = 6000
 TEST_CHUNK_QUERIES = 2500
@@ -171,38 +172,10 @@ def validation_ndcg(scores, data):
     )
 
 
-def run_ranking_benchmark(
-    dataset, splits, engineer, trials=12, train_negatives=10, seed=42, frozen_engineer=None
-):
-    """Train and compare all rankers. Returns (final_model, columns, results).
-
-    ``engineer`` reads the full play log point-in-time (main protocol). ``frozen_engineer``,
-    if given, reads training plays only; the same trained models are re-scored on test with
-    it as a sensitivity check (histories frozen at the training cutoff).
-    """
-    start_all = time.perf_counter()
-    data = prepare_ranking_data(dataset, splits, engineer, train_negatives, seed)
-    columns = ranking_columns(engineer.feature_columns)
-    train, validation, test = data["train"], data["validation"], data["test"]
-    X, y, V = train["features"], train["labels"], validation["features"]
-    scorers, params_used, seconds = {}, {}, {}
-
-    # Heuristics read the candidate features; CF baselines read the plays. Every scorer gets
-    # (features, candidates, feature engineer) so the same models can be re-scored later.
-    scorers["random"] = lambda frame, candidates, fe: random_scores(candidates, seed)
-    scorers["popularity"] = lambda frame, candidates, fe: popularity_scores(frame)
-    scorers["trending_24h"] = lambda frame, candidates, fe: trending_scores(frame)
-    scorers["category_history"] = lambda frame, candidates, fe: category_history_scores(frame)
-    scorers["item_knn"] = lambda frame, candidates, fe: item_knn_scores(fe, candidates)
-    started = time.perf_counter()
-    svd = SVDRecommender(dimensions=engineer.dimensions, seed=seed).fit(
-        splits["train"], engineer.user_ids, engineer.video_ids
-    )
-    seconds["svd_mf"] = time.perf_counter() - started
-    scorers["svd_mf"] = lambda frame, candidates, fe: svd.score(candidates)
-    params_used["svd_mf"] = {"dimensions": engineer.dimensions}
-
-    # Learned linear baseline: small validation grid on the same rows and features.
+def fit_linear_baseline(data, seed):
+    """Pointwise logistic regression on the ranker's features; C is picked on validation."""
+    X, y = data["train"]["features"], data["train"]["labels"]
+    V = data["validation"]["features"]
     best = None
     for value in (0.1, 1.0):
         started = time.perf_counter()
@@ -213,14 +186,53 @@ def run_ranking_benchmark(
         logger.info("logistic_regression C=%s validation NDCG@10 %.4f", value, score)
         if best is None or score > best[0]:
             best = (score, value, model, time.perf_counter() - started)
-    _, value, linear, seconds["logistic_regression"] = best
-    params_used["logistic_regression"] = {"C": value}
+    _, value, model, seconds = best
+    return model, value, seconds
+
+
+def baseline_scorers(splits, engineer, data, columns, seed):
+    """Heuristic, collaborative-filtering and linear baselines as scoring functions.
+
+    Every scorer takes (features, candidates, feature engineer), so the same fitted models can
+    be re-scored under other features. Returns (scorers, parameters, training seconds).
+    """
+    scorers = {
+        "random": lambda frame, candidates, fe: random_scores(candidates, seed),
+        "popularity": lambda frame, candidates, fe: popularity_scores(frame),
+        "trending_24h": lambda frame, candidates, fe: trending_scores(frame),
+        "category_history": lambda frame, candidates, fe: category_history_scores(frame),
+        "item_knn": lambda frame, candidates, fe: item_knn_scores(fe, candidates),
+    }
+    params, seconds = {}, {}
+    started = time.perf_counter()
+    svd = SVDRecommender(dimensions=engineer.dimensions, seed=seed).fit(
+        splits["train"], engineer.user_ids, engineer.video_ids
+    )
+    seconds["svd_mf"] = time.perf_counter() - started
+    scorers["svd_mf"] = lambda frame, candidates, fe: svd.score(candidates)
+    params["svd_mf"] = {"dimensions": engineer.dimensions}
+
+    linear, c_value, seconds["logistic_regression"] = fit_linear_baseline(data, seed)
+    params["logistic_regression"] = {"C": c_value}
     scorers["logistic_regression"] = lambda frame, candidates, fe: score_model(
         linear, select(frame, columns)
     )
+    return scorers, params, seconds
 
-    # Final model: LightGBM LambdaRank tuned with Optuna on validation NDCG@10.
+
+@dataclass
+class TunedRanker:
+    ranker: lgb.LGBMRanker
+    params: dict
+    study: optuna.Study
+    trial_log: list
+    seconds: float
+
+
+def tune_ranker(data, columns, trials, seed):
+    """Optuna search for LambdaRank parameters on validation NDCG@10, then refit the best."""
     trial_log = []
+    validation_features = data["validation"]["features"]
 
     def objective(trial):
         params = {
@@ -234,7 +246,7 @@ def run_ranking_benchmark(
         }
         started = time.perf_counter()
         model = fit_lambdarank(params, data, columns, seed)
-        score = validation_ndcg(model.predict(V), data)
+        score = validation_ndcg(model.predict(validation_features), data)
         trial_log.append(
             {
                 "trial": trial.number,
@@ -252,48 +264,36 @@ def run_ranking_benchmark(
     study.optimize(objective, n_trials=trials)
     best_params = {**study.best_params, "subsample_freq": 1}
     ranker = fit_lambdarank(best_params, data, columns, seed)
-    seconds[FINAL_MODEL] = time.perf_counter() - started
-    params_used[FINAL_MODEL] = {**best_params, "best_iteration": int(ranker.best_iteration_)}
-    scorers[FINAL_MODEL] = lambda frame, candidates, fe: ranker.predict(select(frame, columns))
+    return TunedRanker(ranker, best_params, study, trial_log, time.perf_counter() - started)
 
-    # Ablations: same tuned parameters, one change each.
-    ablation_models = {}
+
+def fit_ablations(data, columns, params, seed):
+    """Refit with the tuned parameters and one change each: {name: (model, kept columns)}."""
+    fitted = {}
     for name, removed in ABLATIONS.items():
         kept = columns if removed is None else [c for c in columns if not removed(c)]
-        objective_name = "binary" if removed is None else "lambdarank"
-        model = fit_lambdarank(best_params, data, kept, seed, objective=objective_name)
-        ablation_models[name] = (model, kept)
-        scorers["ablation:" + name] = lambda frame, candidates, fe, model=model, kept=kept: (
-            score_model(model, select(frame, kept))
-        )
+        objective = "binary" if removed is None else "lambdarank"
+        fitted[name] = (fit_lambdarank(params, data, kept, seed, objective=objective), kept)
+    return fitted
 
-    # Validation metrics for every scorer (features already in memory).
-    validation_scores = {
-        name: scorer(validation["features"], validation["candidates"], engineer)
-        for name, scorer in scorers.items()
-    }
 
-    def score_test(feature_engineer):
-        """One pass over test in chunks, every scorer on the same rows; features not kept."""
-        scores = {name: [] for name in scorers}
-        queries = test["queries"]
-        for first in range(0, queries.max() + 1, TEST_CHUNK_QUERIES):
-            rows = (queries >= first) & (queries < first + TEST_CHUNK_QUERIES)
-            candidates = test["candidates"][rows]
-            frame = query_frame(feature_engineer, candidates, columns)
-            for name, scorer in scorers.items():
-                values = scorer(frame, candidates, feature_engineer)
-                scores[name].append(np.asarray(values, dtype=np.float64))
-        return {name: np.concatenate(parts) for name, parts in scores.items()}
+def score_test(test, scorers, feature_engineer, columns):
+    """One pass over test in chunks, every scorer on the same rows; features are not kept."""
+    scores = {name: [] for name in scorers}
+    queries = test["queries"]
+    for first in range(0, queries.max() + 1, TEST_CHUNK_QUERIES):
+        rows = (queries >= first) & (queries < first + TEST_CHUNK_QUERIES)
+        candidates = test["candidates"][rows]
+        frame = query_frame(feature_engineer, candidates, columns)
+        for name, scorer in scorers.items():
+            values = scorer(frame, candidates, feature_engineer)
+            scores[name].append(np.asarray(values, dtype=np.float64))
+    return {name: np.concatenate(parts) for name, parts in scores.items()}
 
-    test_scores = score_test(engineer)
-    frozen = {}
-    if frozen_engineer is not None:
-        for name, values in score_test(frozen_engineer).items():
-            frozen[name] = per_query_metrics(values, test["labels"], test["queries"])[
-                "ndcg@10"
-            ].to_numpy()
 
+def describe_scorers(scorers, validation_scores, test_scores, data, params, seconds, seed):
+    """Metrics, bootstrap intervals and per-query test NDCG@10 for every scorer."""
+    validation, test = data["validation"], data["test"]
     entries, per_query = {}, {}
     for name in scorers:
         val_q = per_query_metrics(
@@ -310,7 +310,7 @@ def run_ranking_benchmark(
             "validation": summarize(val_q),
             "test": summarize(test_q),
             "test_ci": {metric: bootstrap_ci(test_q[metric], seed=seed) for metric in test_q},
-            "params": params_used.get(name, {}),
+            "params": params.get(name, {}),
             "training_seconds": seconds.get(name),
         }
         logger.info(
@@ -319,15 +319,13 @@ def run_ranking_benchmark(
             entries[name]["validation"]["ndcg@10"],
             entries[name]["test"]["ndcg@10"],
         )
+    return entries, per_query
 
-    # Best baseline = highest validation NDCG@10 among the baselines (chosen before testing).
-    best_baseline = max(BASELINES, key=lambda name: entries[name]["validation"]["ndcg@10"])
-    significance = paired_bootstrap_test(
-        per_query[FINAL_MODEL], per_query[best_baseline], seed=seed
-    )
-    ablations = {
+
+def ablation_summary(entries, per_query, kept_columns, n_columns, seed):
+    return {
         name: {
-            "removed_features": len(columns) - len(kept),
+            "removed_features": n_columns - len(kept),
             "validation_ndcg@10": entries["ablation:" + name]["validation"]["ndcg@10"],
             "test_ndcg@10": entries["ablation:" + name]["test"]["ndcg@10"],
             "test_ndcg@10_ci": entries["ablation:" + name]["test_ci"]["ndcg@10"],
@@ -335,41 +333,97 @@ def run_ranking_benchmark(
                 per_query[FINAL_MODEL], per_query["ablation:" + name], seed=seed
             ),
         }
-        for name, (_, kept) in ablation_models.items()
+        for name, kept in kept_columns.items()
     }
+
+
+def frozen_sensitivity(frozen, model_names, seed):
+    """Final model vs the strongest baseline when histories are frozen at the training cutoff."""
+    frozen_best = max(BASELINES, key=lambda name: frozen[name].mean())
+    return {
+        "description": "same trained models; test features read training plays only "
+        "(histories frozen at the training cutoff)",
+        "test_ndcg@10": {name: float(frozen[name].mean()) for name in model_names},
+        "strongest_baseline_on_frozen_test": frozen_best,
+        "final_vs_strongest_frozen_baseline": paired_bootstrap_test(
+            frozen[FINAL_MODEL], frozen[frozen_best], seed=seed
+        ),
+    }
+
+
+def protocol_description(seed, train_negatives, validation_queries):
+    return {
+        "split": "chronological 64K / 16K / 20K plays (train / validation / test)",
+        "query": "one first-time play (user had never played the video before)",
+        "candidates_per_query": N_EVAL_NEGATIVES + 1,
+        "negatives": "uniform from videos already uploaded at query time, excluding every "
+        "video the user ever played",
+        "train_negatives_per_query": train_negatives,
+        "validation_queries_for_selection": validation_queries,
+        "features": "pre-watch only, point-in-time over the full play log (each request "
+        "sees only earlier plays; learned inputs fit on training plays); observed watch "
+        "features removed",
+        "relevance": "played = 1, sampled = 0",
+        "metric": "NDCG@10 (primary), HR@10, MRR, AUC; mean over queries",
+        "confidence_intervals": "95% percentile bootstrap over test queries",
+        "significance": "paired bootstrap over test queries, 10,000 resamples, two-sided",
+        "model_selection": "validation NDCG@10 only; test scored once",
+        "seed": seed,
+    }
+
+
+def run_ranking_benchmark(
+    dataset, splits, engineer, trials=12, train_negatives=10, seed=42, frozen_engineer=None
+):
+    """Train and compare all rankers. Returns (final_model, columns, results).
+
+    ``engineer`` reads the full play log point-in-time (main protocol). ``frozen_engineer``,
+    if given, reads training plays only; the same trained models are re-scored on test with
+    it as a sensitivity check (histories frozen at the training cutoff).
+    """
+    start_all = time.perf_counter()
+    data = prepare_ranking_data(dataset, splits, engineer, train_negatives, seed)
+    columns = ranking_columns(engineer.feature_columns)
+    validation, test = data["validation"], data["test"]
+    scorers, params, seconds = baseline_scorers(splits, engineer, data, columns, seed)
+
+    tuned = tune_ranker(data, columns, trials, seed)
+    ranker = tuned.ranker
+    scorers[FINAL_MODEL] = lambda frame, candidates, fe: ranker.predict(select(frame, columns))
+    params[FINAL_MODEL] = {**tuned.params, "best_iteration": int(ranker.best_iteration_)}
+    seconds[FINAL_MODEL] = tuned.seconds
+
+    kept_columns = {}
+    for name, (model, kept) in fit_ablations(data, columns, tuned.params, seed).items():
+        kept_columns[name] = kept
+        scorers["ablation:" + name] = lambda frame, candidates, fe, model=model, kept=kept: (
+            score_model(model, select(frame, kept))
+        )
+
+    validation_scores = {
+        name: scorer(validation["features"], validation["candidates"], engineer)
+        for name, scorer in scorers.items()
+    }
+    test_scores = score_test(test, scorers, engineer, columns)
+    entries, per_query = describe_scorers(
+        scorers, validation_scores, test_scores, data, params, seconds, seed
+    )
+
+    # Best baseline = highest validation NDCG@10 among the baselines (chosen before testing).
+    best_baseline = max(BASELINES, key=lambda name: entries[name]["validation"]["ndcg@10"])
     models = {name: entry for name, entry in entries.items() if not name.startswith("ablation:")}
     sensitivity = {}
-    if frozen:
-        frozen_best = max(BASELINES, key=lambda name: frozen[name].mean())
-        sensitivity = {
-            "description": "same trained models; test features read training plays only "
-            "(histories frozen at the training cutoff)",
-            "test_ndcg@10": {name: float(frozen[name].mean()) for name in models},
-            "strongest_baseline_on_frozen_test": frozen_best,
-            "final_vs_strongest_frozen_baseline": paired_bootstrap_test(
-                frozen[FINAL_MODEL], frozen[frozen_best], seed=seed
-            ),
+    if frozen_engineer is not None:
+        frozen = {
+            name: per_query_metrics(values, test["labels"], test["queries"])["ndcg@10"].to_numpy()
+            for name, values in score_test(test, scorers, frozen_engineer, columns).items()
         }
+        sensitivity = frozen_sensitivity(frozen, models, seed)
     importance = ranker.booster_.feature_importance(importance_type="gain")
     results = {
-        "protocol": {
-            "split": "chronological 64K / 16K / 20K plays (train / validation / test)",
-            "query": "one first-time play (user had never played the video before)",
-            "candidates_per_query": N_EVAL_NEGATIVES + 1,
-            "negatives": "uniform from videos already uploaded at query time, excluding every "
-            "video the user ever played",
-            "train_negatives_per_query": train_negatives,
-            "validation_queries_for_selection": len(np.unique(validation["queries"])),
-            "features": "pre-watch only, point-in-time over the full play log (each request "
-            "sees only earlier plays; learned inputs fit on training plays); observed watch "
-            "features removed",
-            "relevance": "played = 1, sampled = 0",
-            "metric": "NDCG@10 (primary), HR@10, MRR, AUC; mean over queries",
-            "confidence_intervals": "95% percentile bootstrap over test queries",
-            "significance": "paired bootstrap over test queries, 10,000 resamples, two-sided",
-            "model_selection": "validation NDCG@10 only; test scored once",
-            "seed": seed,
-        },
+        "protocol": protocol_description(
+            seed, train_negatives, len(np.unique(validation["queries"]))
+        ),
         "queries": {name: int(len(np.unique(part["queries"]))) for name, part in data.items()},
         "first_play_queries_available": {
             name: part["available_queries"] for name, part in data.items()
@@ -379,14 +433,16 @@ def run_ranking_benchmark(
         "models": models,
         "final_model": FINAL_MODEL,
         "best_baseline": best_baseline,
-        "significance_vs_best_baseline": significance,
-        "ablations": ablations,
+        "significance_vs_best_baseline": paired_bootstrap_test(
+            per_query[FINAL_MODEL], per_query[best_baseline], seed=seed
+        ),
+        "ablations": ablation_summary(entries, per_query, kept_columns, len(columns), seed),
         "frozen_history_sensitivity": sensitivity,
         "optuna": {
             "trials": trials,
-            "best_params": best_params,
-            "best_validation_ndcg@10": float(study.best_value),
-            "trial_log": trial_log,
+            "best_params": tuned.params,
+            "best_validation_ndcg@10": float(tuned.study.best_value),
+            "trial_log": tuned.trial_log,
         },
         "feature_importance": sorted(
             (

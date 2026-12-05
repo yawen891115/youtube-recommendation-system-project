@@ -1,71 +1,71 @@
 [
   {
-    "run_id": "c27b020599bd49629b740701e16f04ee",
+    "run_id": "85a9960bdf32487a90ea43c1a6f62486",
     "model": "logistic_regression",
     "validation": {
-      "auc": 0.8585694426192275,
-      "average_precision": 0.3411788659482494,
+      "auc": 0.8585702439339333,
+      "average_precision": 0.3411810222958248,
       "accuracy": 0.8986875,
       "precision": 0.20248166948674562,
       "recall": 0.6342756183745583,
       "f1": 0.3069687900812313,
-      "brier_score": 0.0807065584002999,
-      "training_seconds": 1.910009442000046
+      "brier_score": 0.08070843651477187,
+      "training_seconds": 2.4947520119999353
     }
   },
   {
-    "run_id": "49d7e281539c481ab1f27424810dbc39",
+    "run_id": "cc4defd133c74928b2540c3b0622c3da",
     "model": "random_forest",
     "validation": {
-      "auc": 0.8548441305529393,
-      "average_precision": 0.29596858864985726,
-      "accuracy": 0.9349375,
-      "precision": 0.2753074739829707,
-      "recall": 0.5141342756183745,
-      "f1": 0.3585951940850277,
-      "brier_score": 0.05815672992394175,
-      "training_seconds": 12.578879189999952
+      "auc": 0.859036723566116,
+      "average_precision": 0.3081991575790545,
+      "accuracy": 0.9385625,
+      "precision": 0.2904522613065327,
+      "recall": 0.5106007067137809,
+      "f1": 0.370275464445868,
+      "brier_score": 0.056301723896041725,
+      "training_seconds": 9.33919604499988
     }
   },
   {
-    "run_id": "8edefdd96c724c6c91524827a381e061",
+    "run_id": "a0c073d631c24a0a9757ba6232a83e29",
     "model": "gradient_boosting",
     "validation": {
-      "auc": 0.8685592041067608,
-      "average_precision": 0.3622575997379568,
+      "auc": 0.8685573725302909,
+      "average_precision": 0.36218575058950464,
       "accuracy": 0.967125,
       "precision": 0.6886792452830188,
       "recall": 0.12897526501766785,
       "f1": 0.21726190476190477,
-      "brier_score": 0.027293951675788897,
-      "training_seconds": 4.460209782999755
+      "brier_score": 0.027295451439824092,
+      "training_seconds": 3.6432640600000923
     }
   },
   {
-    "run_id": "b965b8f4c7b344ec9df5ba21f944ffad",
+    "run_id": "18b7450fb17a42928bb7d621d5c80f11",
     "model": "lightgbm",
     "validation": {
-      "auc": 0.8732414576418177,
-      "average_precision": 0.34624707497227847,
-      "accuracy": 0.877375,
-      "precision": 0.18156934306569342,
-      "recall": 0.7031802120141343,
-      "f1": 0.2886149383611313,
-      "brier_score": 0.09182471343722093,
-      "training_seconds": 3.0218085459996473
+      "auc": 0.8736323275078518,
+      "average_precision": 0.33675924809691926,
+      "accuracy": 0.8776875,
+      "precision": 0.18256503879507074,
+      "recall": 0.7067137809187279,
+      "f1": 0.29017047515415306,
+      "brier_score": 0.09232493519896137,
+      "training_seconds": 2.24629106600014
     }
   },
   {
-    "run_id": "3c5ba96d762d49f99d21d7bfd8306576",
+    "run_id": "972da4c2b9324b81b1c2aaa847ec8398",
     "model": "lightgbm_optuna",
     "validation": {
-      "auc": 0.8783965440899376,
-      "average_precision": 0.37194794169590123,
-      "accuracy": 0.8704375,
-      "precision": 0.17591397849462365,
-      "recall": 0.7226148409893993,
-      "f1": 0.28294707713593914,
-      "brier_score": 0.09595245051963397
+      "auc": 0.8784884663340218,
+      "average_precision": 0.36054626370378406,
+      "accuracy": 0.8635625,
+      "precision": 0.16932515337423312,
+      "recall": 0.7314487632508834,
+      "f1": 0.2749916971105945,
+      "brier_score": 0.10068837774350667
     },
     "params": {
       "num_leaves": 29,
@@ -75,20 +75,20 @@
     }
   },
   {
-    "run_id": "2ca51de8fee64a01bfeb58edccc68b8c",
+    "run_id": "abfadad6e54941d0b2334abfad2c7bc3",
     "model": "lightgbm_optuna",
     "test": {
-      "auc": 0.8659306971209703,
-      "average_precision": 0.3135552804157804,
-      "accuracy": 0.8887,
-      "precision": 0.15467328370554176,
-      "recall": 0.6726618705035972,
-      "f1": 0.25151311365164764,
-      "brier_score": 0.08626017003458758
+      "auc": 0.8638314199494139,
+      "average_precision": 0.30272885575108965,
+      "accuracy": 0.8789,
+      "precision": 0.14416475972540047,
+      "recall": 0.6798561151079137,
+      "f1": 0.23788546255506607,
+      "brier_score": 0.09349349227091787
     }
   },
   {
-    "run_id": "ec35f55364784bf3b9652b6ae752d501",
+    "run_id": "b7b4173e47b14eddbae7fedc2a41d8c1",
     "model": "random",
     "test": {
       "ndcg@10": 0.0454330244750821,
@@ -98,7 +98,7 @@
     }
   },
   {
-    "run_id": "928271404cfd4d4dbe9eee3ea9dcc13f",
+    "run_id": "aa2fab38d3344cbe9ed2136a6f357f07",
     "model": "popularity",
     "test": {
       "ndcg@10": 0.3397228719104329,
@@ -108,7 +108,7 @@
     }
   },
   {
-    "run_id": "337f0137251c496dbfb55b277177c714",
+    "run_id": "d337373ce4ad4e44aabbcf13c7831071",
     "model": "trending_24h",
     "test": {
       "ndcg@10": 0.3246996648467331,
@@ -118,7 +118,7 @@
     }
   },
   {
-    "run_id": "4385b695db464e008d766f604ea87acb",
+    "run_id": "b86edac8c85b41f6b7f37cf7a6849dbf",
     "model": "category_history",
     "test": {
       "ndcg@10": 0.08588403847494518,
@@ -128,7 +128,7 @@
     }
   },
   {
-    "run_id": "cee292515a0b42559f7a53c883e2fb35",
+    "run_id": "01eea4c26a6a4286af1cab578a84584b",
     "model": "item_knn",
     "test": {
       "ndcg@10": 0.4185738707897795,
@@ -138,17 +138,17 @@
     }
   },
   {
-    "run_id": "22a6fa7d8f0b471ebf6d5ec00996c0cd",
+    "run_id": "01a3522bbc274396a248d67475170397",
     "model": "svd_mf",
     "test": {
       "ndcg@10": 0.30769027747171296,
       "hr@10": 0.5106308294052753,
-      "mrr": 0.2606088535061579,
-      "auc": 0.7227890174435155
+      "mrr": 0.26061009831688287,
+      "auc": 0.7228183955693734
     }
   },
   {
-    "run_id": "b14701f42244415d8116fb214669255e",
+    "run_id": "728b2887ccea481ab93d7907faa34c4f",
     "model": "logistic_regression",
     "test": {
       "ndcg@10": 0.42049220265604514,
@@ -158,13 +158,13 @@
     }
   },
   {
-    "run_id": "bdcf62d691fe49a497eb24e45b871662",
+    "run_id": "45b2ed032c064200834ba10fea22bccf",
     "model": "lightgbm_lambdarank",
     "test": {
-      "ndcg@10": 0.48272705160465956,
-      "hr@10": 0.7444589308996089,
-      "mrr": 0.41355346180903513,
-      "auc": 0.9119917457596727
+      "ndcg@10": 0.48317586223558556,
+      "hr@10": 0.7458630027078528,
+      "mrr": 0.41366806909775167,
+      "auc": 0.9126633904991143
     }
   }
 ]

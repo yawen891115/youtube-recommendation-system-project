@@ -15,7 +15,7 @@
 
 | Model | Family | Validation NDCG@10 | Test NDCG@10 [95% CI] | Test HR@10 | Test MRR | Test AUC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **lightgbm_lambdarank** | Tree ensemble (learning to rank) | 0.5276 | 0.4827 [0.4776, 0.4880] | 0.7445 | 0.4136 | 0.9120 |
+| **lightgbm_lambdarank** | Tree ensemble (learning to rank) | 0.5274 | 0.4832 [0.4781, 0.4884] | 0.7459 | 0.4137 | 0.9127 |
 | logistic_regression (best baseline) | Linear | 0.4982 | 0.4205 [0.4152, 0.4265] | 0.6252 | 0.3674 | 0.8236 |
 | item_knn | Collaborative filtering | 0.4618 | 0.4186 [0.4135, 0.4239] | 0.6754 | 0.3532 | 0.8723 |
 | popularity | Heuristic | 0.3548 | 0.3397 [0.3347, 0.3447] | 0.5829 | 0.2851 | 0.8651 |
@@ -26,7 +26,7 @@
 
 Best baseline, chosen on validation NDCG@10 before testing: **logistic_regression**.
 
-**lightgbm_lambdarank minus logistic_regression, test NDCG@10 (paired bootstrap over 19,942 queries, 10,000 resamples):** +0.0622 [+0.0590, +0.0656], p = 0.0001.
+**lightgbm_lambdarank minus logistic_regression, test NDCG@10 (paired bootstrap over 19,942 queries, 10,000 resamples):** +0.0627 [+0.0593, +0.0661], p = 0.0001.
 
 ![Ranking benchmark](ranking-benchmark.png)
 
@@ -34,9 +34,9 @@ Best baseline, chosen on validation NDCG@10 before testing: **logistic_regressio
 
 | Variant | Features removed | Validation NDCG@10 | Test NDCG@10 | Final minus variant (paired) |
 | --- | ---: | ---: | ---: | ---: |
-| pointwise_binary_objective | 0 | 0.5281 | 0.4850 | -0.0023 [-0.0042, -0.0005], p = 0.0144 |
-| without_user_watch_history | 28 | 0.4043 | 0.3799 | +0.1028 [+0.0985, +0.1071], p = 0.0001 |
-| without_svd_embeddings | 101 | 0.5257 | 0.4776 | +0.0052 [+0.0031, +0.0072], p = 0.0001 |
+| pointwise_binary_objective | 0 | 0.5275 | 0.4841 | -0.0009 [-0.0028, +0.0010], p = 0.361 |
+| without_user_watch_history | 28 | 0.4061 | 0.3783 | +0.1049 [+0.1005, +0.1094], p = 0.0001 |
+| without_svd_embeddings | 101 | 0.5253 | 0.4772 | +0.0060 [+0.0044, +0.0077], p = 0.0001 |
 
 ## Sensitivity: histories frozen at the training cutoff
 
@@ -44,7 +44,7 @@ Same trained models, but test features read training plays only, as a service wi
 
 | Model | Test NDCG@10, full-log features | Test NDCG@10, frozen features |
 | --- | ---: | ---: |
-| lightgbm_lambdarank | 0.4827 | 0.4177 |
+| lightgbm_lambdarank | 0.4832 | 0.4216 |
 | item_knn | 0.4186 | 0.3646 |
 | svd_mf | 0.3077 | 0.3077 |
 | popularity | 0.3397 | 0.3048 |
@@ -53,7 +53,7 @@ Same trained models, but test features read training plays only, as a service wi
 | random | 0.0454 | 0.0454 |
 | logistic_regression | 0.4205 | 0.0140 |
 
-With frozen features, lightgbm_lambdarank minus the strongest baseline under the same features (item_knn): +0.0531 [+0.0498, +0.0565], p = 0.0001.
+With frozen features, lightgbm_lambdarank minus the strongest baseline under the same features (item_knn): +0.0571 [+0.0537, +0.0606], p = 0.0001.
 
 ## Feature importance (LightGBM gain)
 
@@ -61,14 +61,14 @@ With frozen features, lightgbm_lambdarank minus the strongest baseline under the
 
 | Feature family | Share of gain |
 | --- | ---: |
-| Video history & popularity | 43.1% |
-| Co-watch history | 37.9% |
-| User watch history | 7.0% |
-| SVD embeddings | 4.5% |
-| Video metadata | 3.6% |
-| Category & creator watch history | 3.2% |
-| User profile | 0.4% |
-| Request context | 0.3% |
+| Co-watch history | 63.5% |
+| Video history & popularity | 19.6% |
+| User watch history | 5.4% |
+| SVD embeddings | 4.6% |
+| Video metadata | 3.4% |
+| Category & creator watch history | 2.8% |
+| User profile | 0.6% |
+| Request context | 0.2% |
 
 Gain counts every split, including splits on noisy features, so a family can collect gain without improving NDCG; the ablation table is the causal check.
 
@@ -76,4 +76,4 @@ Gain counts every split, including splits on noisy features, so a family can col
 
 In training, the top 1% of videos receive 19.2% of plays and 1.7% of plays repeat a creator the user had already played, so popularity, freshness and per-user watch history all carry signal. Sampled metrics (1 + 99 candidates) rank the true play among random catalog videos; they are not full-catalog metrics and do not establish online engagement lift.
 
-Optuna: 12 trials, best validation NDCG@10 0.5276. Full numbers: `ranking_results.json`, `ranker_optuna_trials.csv`, MLflow experiment `youtube-shorts-ranking`.
+Optuna: 12 trials, best validation NDCG@10 0.5274. Full numbers: `ranking_results.json`, `ranker_optuna_trials.csv`, MLflow experiment `ranking-benchmark`.

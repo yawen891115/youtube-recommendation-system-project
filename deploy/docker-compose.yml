@@ -1,7 +1,9 @@
 services:
   api:
-    build: .
-    image: youtube-shorts:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: video-recsys:local
     environment:
       REDIS_URL: redis://redis:6379/0
       REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-120}
@@ -12,7 +14,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - ./models:/app/models:ro
+      - ../models:/app/models:ro
     depends_on:
       redis:
         condition: service_healthy
@@ -23,9 +25,9 @@ services:
       retries: 20
       start_period: 30s
   streamlit:
-    image: youtube-shorts:local
+    image: video-recsys:local
     pull_policy: never
-    command: ["streamlit", "run", "streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.gatherUsageStats=false"]
+    command: ["streamlit", "run", "src/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.gatherUsageStats=false"]
     environment:
       API_BASE_URL: http://api:8000
       REPLAY_TIME: ${REPLAY_TIME:-2022-05-08T16:00:00Z}
@@ -50,7 +52,7 @@ services:
       timeout: 3s
       retries: 10
   mlflow:
-    image: youtube-shorts:local
+    image: video-recsys:local
     pull_policy: never
     command: ["mlflow", "server", "--backend-store-uri", "sqlite:////app/experiments/mlflow.db", "--default-artifact-root", "/app/experiments/artifacts", "--host", "0.0.0.0", "--port", "5000"]
     volumes:
